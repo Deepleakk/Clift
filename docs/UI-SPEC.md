@@ -1,4 +1,4 @@
-# Spesifikasi UI: Warm Turntable
+# Spesifikasi UI: Gending (arah Warm Turntable)
 
 > Design Read: Aplikasi pemutar musik mobile untuk pendengar harian, dengan bahasa visual analog-studio yang hangat dan terstruktur, dial **ENERGY 2 / RHYTHM 2 / MOTION 2**.
 

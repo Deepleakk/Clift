@@ -1,6 +1,6 @@
-# Warm Turntable
+# Gending
 
-Pemutar YouTube Music pribadi untuk Android. Nama masih sementara.
+Pemutar YouTube Music pribadi untuk Android. Nama: Gending, istilah Jawa untuk komposisi gamelan.
 
 Status: **Fase 1 selesai, Fase 2 jalan separuh.** Tab Cari sudah mengambil data asli dari
 YouTube Music lewat server lokal kecil. Home dan Koleksi masih data contoh. Belum ada audio,

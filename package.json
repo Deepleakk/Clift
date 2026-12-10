@@ -1,5 +1,5 @@
 {
-  "name": "warm-turntable",
+  "name": "gending",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,6 +7,9 @@
     "api": "node server/proxy.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
     "youtubei.js": "^16.0.0"
   }
 }

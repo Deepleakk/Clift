@@ -25,7 +25,7 @@ Di luar cakupan versi 1: lirik sinkron, download offline, scrobble, equalizer, A
 
 ## 2. Keputusan stack
 
-**Pilihan: web app (HTML/CSS/JS) + Capacitor sebagai pembungkus Android. Repo: Deepleakk/Gending.**
+**Pilihan: web app (HTML/CSS/JS) + Capacitor sebagai pembungkus Android. Repo: Deepleakk/Clift.**
 
 | Lapisan | Teknologi | Kenapa |
 |---|---|---|

@@ -24,7 +24,7 @@ sesuai rencana yang sudah disepakati.
 ```bash
 npm install @capacitor/core @capacitor/cli
 npm install @capacitor/android @capacitor/http
-npx cap init "Gending" id.deepleakk.gending --web-dir=.
+npx cap init "Clift" id.deepleakk.clift --web-dir=.
 npx cap add android
 ```
 

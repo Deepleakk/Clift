@@ -27,7 +27,7 @@ export function renderHome() {
     meta.append(name, artist);
 
     btn.append(art, meta);
-    btn.addEventListener("click", () => playTrack(track.id));
+    btn.addEventListener("click", () => playTrack(track, { queue: TRACKS }));
     recent.appendChild(btn);
   });
 
@@ -52,10 +52,13 @@ export function renderHome() {
     sub.textContent = mix.sub;
 
     btn.append(art, title, sub);
-    btn.addEventListener("click", () => playTrack(mix.trackId));
+    btn.addEventListener("click", () => {
+      const track = TRACKS.find((t) => t.id === mix.trackId) || TRACKS[0];
+      playTrack(track, { queue: TRACKS });
+    });
     mixes.appendChild(btn);
   });
 
   const quick = clear($("#home-quick"));
-  TRACKS.forEach((track) => quick.appendChild(makeTrackRow(track)));
+  TRACKS.forEach((track) => quick.appendChild(makeTrackRow(track, { queue: TRACKS })));
 }

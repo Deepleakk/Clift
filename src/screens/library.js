@@ -31,7 +31,10 @@ export function renderLibrary() {
       meta.append(name, sub);
 
       btn.append(art, meta);
-      btn.addEventListener("click", () => playTrack(mix.trackId));
+      btn.addEventListener("click", () => {
+        const track = TRACKS.find((t) => t.id === mix.trackId) || TRACKS[0];
+        playTrack(track, { queue: TRACKS });
+      });
       list.appendChild(btn);
     });
 
@@ -40,9 +43,10 @@ export function renderLibrary() {
   }
 
   if (state.libTab === "liked") {
+    const liked = TRACKS.slice(0, 3);
     const list = document.createElement("div");
     list.className = "track-list";
-    TRACKS.slice(0, 3).forEach((track) => list.appendChild(makeTrackRow(track)));
+    liked.forEach((track) => list.appendChild(makeTrackRow(track, { queue: liked })));
     box.appendChild(list);
     return;
   }

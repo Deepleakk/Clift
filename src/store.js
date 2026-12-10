@@ -1,13 +1,17 @@
 import { TRACKS } from "./data/mock.js";
 
 export const state = {
-  currentTrackId: 0,
+  current: TRACKS[0],
+  queue: TRACKS.slice(),
   isPlaying: false,
   progressSec: 81,
   activeTab: "home",
   searchQuery: "",
   activeGenre: "Semua",
   libTab: "playlist",
+  liveResults: [],
+  liveStatus: "idle",
+  liveQuery: "",
 };
 
 const listeners = new Set();
@@ -28,11 +32,17 @@ export function update(patch) {
 }
 
 export function currentTrack() {
-  return TRACKS.find((t) => t.id === state.currentTrackId) || TRACKS[0];
+  return state.current;
 }
 
-export function playTrack(id, resetProgress = true) {
-  update({ currentTrackId: id, isPlaying: true, progressSec: resetProgress ? 0 : state.progressSec });
+export function playTrack(track, options = {}) {
+  const { resetProgress = true, queue } = options;
+  update({
+    current: track,
+    queue: queue ?? state.queue,
+    isPlaying: true,
+    progressSec: resetProgress ? 0 : state.progressSec,
+  });
   startTicker();
 }
 
@@ -43,9 +53,10 @@ export function togglePlay() {
 }
 
 export function step(delta) {
-  const idx = TRACKS.findIndex((t) => t.id === state.currentTrackId);
-  const next = (idx + delta + TRACKS.length) % TRACKS.length;
-  playTrack(TRACKS[next].id);
+  const list = state.queue.length ? state.queue : TRACKS;
+  const index = list.findIndex((t) => t.id === state.current.id);
+  const next = (index + delta + list.length) % list.length;
+  playTrack(list[next], { queue: list });
 }
 
 export function seek(sec) {
@@ -69,8 +80,4 @@ function stopTicker() {
     clearInterval(ticker);
     ticker = null;
   }
-}
-
-export function stopTicking() {
-  stopTicker();
 }

@@ -1,11 +1,46 @@
 import { $$, $ } from "./dom.js";
+import { searchTracks } from "./api/client.js";
 import { state, subscribe, togglePlay, update } from "./store.js";
 import { renderHome } from "./screens/home.js";
 import { renderSearch } from "./screens/search.js";
 import { renderLibrary } from "./screens/library.js";
 import { renderPlayer, renderQueue, wirePlayer } from "./screens/player.js";
 
-// Fase 1: semua data masih contoh. Fase 2 mengganti src/data/mock.js dengan API.
+const SEARCH_DEBOUNCE_MS = 350;
+let searchTimer = null;
+let requestToken = 0;
+
+// Tab Cari memakai API lokal kalau hidup, dan jatuh ke data contoh kalau tidak.
+async function runLiveSearch(query) {
+  const token = ++requestToken;
+  update({ liveStatus: "loading", liveQuery: query, liveResults: [] });
+
+  try {
+    const tracks = await searchTracks(query);
+    if (token !== requestToken) return;
+    update({ liveStatus: "ok", liveResults: tracks });
+  } catch {
+    if (token !== requestToken) return;
+    update({ liveStatus: "error", liveResults: [] });
+  }
+}
+
+function onSearchInput(value) {
+  update({ searchQuery: value });
+  clearTimeout(searchTimer);
+
+  const query = value.trim();
+  if (query.length < 2) {
+    requestToken += 1;
+    update({ liveStatus: "idle", liveQuery: "", liveResults: [] });
+    return;
+  }
+
+  searchTimer = setTimeout(() => {
+    if (state.searchQuery.trim() === query) runLiveSearch(query);
+  }, SEARCH_DEBOUNCE_MS);
+}
+
 function renderAll() {
   renderHome();
   renderSearch();
@@ -32,9 +67,7 @@ function wireNav() {
 }
 
 function wireSearchControls() {
-  $("#search-input").addEventListener("input", (event) => {
-    update({ searchQuery: event.target.value });
-  });
+  $("#search-input").addEventListener("input", (event) => onSearchInput(event.target.value));
 
   $$("#genre-chips .chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -70,21 +103,26 @@ function boot() {
     query: state.searchQuery,
     genre: state.activeGenre,
     lib: state.libTab,
-    trackId: state.currentTrackId,
+    status: state.liveStatus,
+    trackId: state.current.id,
   };
 
-  // Tiap detik pemutaran mengubah state; jangan render ulang daftar lagu
-  // hanya karena progres berjalan.
+  // Tiap detik pemutaran mengubah state; daftar lagu tidak boleh ikut dirender
+  // ulang hanya karena progres berjalan.
   subscribe(() => {
-    if (prev.query !== state.searchQuery || prev.genre !== state.activeGenre) renderSearch();
+    if (prev.query !== state.searchQuery || prev.genre !== state.activeGenre || prev.status !== state.liveStatus) {
+      renderSearch();
+    }
     if (prev.lib !== state.libTab) renderLibrary();
-    if (prev.trackId !== state.currentTrackId) renderQueue();
+    if (prev.trackId !== state.current.id) renderQueue();
     renderPlayer();
+
     prev = {
       query: state.searchQuery,
       genre: state.activeGenre,
       lib: state.libTab,
-      trackId: state.currentTrackId,
+      status: state.liveStatus,
+      trackId: state.current.id,
     };
   });
 

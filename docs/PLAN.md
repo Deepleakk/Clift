@@ -86,10 +86,12 @@ saat pindah dari browser ke Capacitor cuma satu file yang berubah.
 - Hasil: `index.html` + `src/`, sudah diuji di Chromium 360 px dan 768 px, tanpa overflow,
   nol error konsol, semua kontrol berfungsi.
 
-### Fase 2 - Data asli tanpa login (hari 2–3)
-- `youtubei.js`: search dan browse home.
-- Render hasil asli: judul, artis, cover, durasi.
-- Catatan: memutar audio kemungkinan masih gagal tanpa login (lihat `AUTH.md`).
+### Fase 2 - Data asli tanpa login (SEBAGIAN SELESAI 11 Des 2026)
+- Selesai: `server/proxy.mjs` (youtubei.js) melayani `/api/search` dan dipakai tab Cari.
+  Hasil asli lengkap: judul, artis, album, durasi, cover. Terbukti jalan tanpa login.
+- Selesai: `src/api/client.js` jadi satu-satunya pintu jaringan; server lokal menghindari CORS.
+- Belum: Home dan Koleksi masih data contoh, butuh endpoint browse (home feed, playlist).
+- Catatan: memutar audio tetap gagal tanpa cookie (lihat `AUTH.md`).
 
 ### Fase 3 - Login dan pemutaran (hari 4–6)
 - WebView login Google, ambil cookie, simpan aman.

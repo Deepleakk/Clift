@@ -82,3 +82,66 @@ fn pohon_kosong_tidak_panik() {
     assert!(collect_tracks(&json!({ "contents": [] })).is_empty());
     assert!(collect_tracks(&json!(null)).is_empty());
 }
+
+/// Bentuk yang dipakai YouTube saat pencarian dibatasi ke lagu:
+/// judul, "Artis • Album • 3:58", lalu jumlah penonton.
+#[test]
+fn kolom_lagu_dengan_tiga_bagian() {
+    let payload = json!({
+        "contents": [{ "musicShelfRenderer": { "contents": [
+            { "musicResponsiveListItemRenderer": {
+                "playlistItemData": { "videoId": "song1" },
+                "flexColumns": [
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "runs": [ { "text": "Da Funk" } ] } } },
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "Daft Punk • Homework • 5:29" } } },
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "47M plays" } } }
+                ]
+            } }
+        ] } }]
+    });
+
+    let tracks = collect_tracks(&payload);
+    assert_eq!(tracks.len(), 1);
+    assert_eq!(tracks[0].artist, "Daft Punk");
+    assert_eq!(tracks[0].album, "Homework");
+    assert_eq!(tracks[0].duration_sec, 329);
+    assert_eq!(tracks[0].duration_label(), "5:29");
+}
+
+#[test]
+fn jumlah_penonton_dan_tanggal_tidak_jadi_artis() {
+    let payload = json!({
+        "contents": [{ "musicShelfRenderer": { "contents": [
+            { "musicResponsiveListItemRenderer": {
+                "playlistItemData": { "videoId": "a" },
+                "flexColumns": [
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "Lagu Tanpa Artis" } } },
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "4:05" } } },
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "12M plays" } } }
+                ]
+            } },
+            { "musicResponsiveListItemRenderer": {
+                "playlistItemData": { "videoId": "b" },
+                "flexColumns": [
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "Episode Podcast" } } },
+                    { "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "simpleText": "Nov 21, 2025" } } }
+                ]
+            } }
+        ] } }]
+    });
+
+    let tracks = collect_tracks(&payload);
+    assert_eq!(tracks[0].artist, "");
+    assert_eq!(tracks[0].album, "");
+    assert_eq!(tracks[0].duration_sec, 245);
+    assert_eq!(tracks[1].artist, "");
+    assert_eq!(tracks[1].album, "");
+}

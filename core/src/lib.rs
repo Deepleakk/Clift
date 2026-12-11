@@ -6,6 +6,7 @@
 //! bisa diuji tanpa internet.
 
 pub mod model;
+pub mod net;
 pub mod parse;
 pub mod request;
 

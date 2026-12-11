@@ -9,27 +9,31 @@ use std::env;
 use std::fs;
 use std::process::ExitCode;
 
-use clift_core::collect_tracks;
+use clift_core::net;
+use clift_core::{collect_tracks, Track};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
 
     match args.as_slice() {
+        [command, query] if command == "search" => {
+            let cookie = std::env::var("CLIFT_COOKIE").ok();
+            match net::search_raw(query, cookie.as_deref()) {
+                Ok(value) => {
+                    let tracks = collect_tracks(&value);
+                    print_tracks(&tracks);
+                    ExitCode::SUCCESS
+                }
+                Err(error) => {
+                    eprintln!("pencarian gagal: {error}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         [command, path] if command == "parse" => match fs::read_to_string(path) {
             Ok(raw) => match serde_json::from_str(&raw) {
                 Ok(value) => {
-                    let tracks = collect_tracks(&value);
-                    println!("{} lagu terbaca", tracks.len());
-                    for (index, track) in tracks.iter().enumerate() {
-                        println!(
-                            "{:>3}. {:<38} {:<24} {:<18} {}",
-                            index + 1,
-                            truncate(&track.title, 37),
-                            truncate(&track.artist, 23),
-                            truncate(&track.album, 17),
-                            track.duration_label()
-                        );
-                    }
+                    print_tracks(&collect_tracks(&value));
                     ExitCode::SUCCESS
                 }
                 Err(error) => {
@@ -43,9 +47,25 @@ fn main() -> ExitCode {
             }
         },
         _ => {
-            eprintln!("pakai: clift-core parse <berkas-json>");
+            eprintln!("pakai:");
+            eprintln!("  clift-core search \"<kata kunci>\"   cari langsung ke YouTube Music");
+            eprintln!("  clift-core parse <berkas-json>      baca respons mentah dari berkas");
             ExitCode::FAILURE
         }
+    }
+}
+
+fn print_tracks(tracks: &[Track]) {
+    println!("{} lagu terbaca", tracks.len());
+    for (index, track) in tracks.iter().enumerate() {
+        println!(
+            "{:>3}. {:<38} {:<24} {:<18} {}",
+            index + 1,
+            truncate(&track.title, 37),
+            truncate(&track.artist, 23),
+            truncate(&track.album, 17),
+            track.duration_label()
+        );
     }
 }
 

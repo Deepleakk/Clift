@@ -207,7 +207,10 @@ fn split_credit(text: &str) -> (String, String) {
 
     let mut cleaned: Vec<&str> = Vec::new();
     for part in parts {
-        if is_kind_label(part) || part.chars().all(|c| c.is_ascii_digit() || c == ':' || c == ' ') {
+        if is_kind_label(part) || is_noise(part) {
+            continue;
+        }
+        if part.chars().all(|c| c.is_ascii_digit() || c == ':' || c == ' ') {
             continue;
         }
         cleaned.push(part);
@@ -216,6 +219,27 @@ fn split_credit(text: &str) -> (String, String) {
     let artist = cleaned.first().copied().unwrap_or("").to_string();
     let album = cleaned.get(1).copied().unwrap_or("").to_string();
     (artist, album)
+}
+
+/// Kolom ketiga hasil pencarian berisi "12M plays" atau "Jul 20" untuk episode.
+/// Itu bukan bagian dari lagu, jadi harus dibuang.
+fn is_noise(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    if lower.contains("play") || lower.contains("view") || lower.contains("episode") {
+        return true;
+    }
+
+    // Tanggal pendek seperti "Jul 20" atau "Nov 21, 2025"
+    let mut parts = lower.split_whitespace();
+    match (parts.next(), parts.next()) {
+        (Some(month), Some(day)) => {
+            const MONTHS: [&str; 12] = [
+                "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+            ];
+            MONTHS.contains(&month) && day.trim_end_matches(',').chars().all(|c| c.is_ascii_digit())
+        }
+        _ => false,
+    }
 }
 
 fn is_kind_label(text: &str) -> bool {

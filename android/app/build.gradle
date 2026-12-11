@@ -7,14 +7,24 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Skema versi: major.minor.build.
+// major dan minor dipegang package.json, build number naik tiap build dari CI.
+def buildNumber = (project.findProperty("buildNumber") ?: "1").toString().toInteger()
+def appVersionName = (project.findProperty("appVersionName") ?: "0.1.0").toString()
+
+// Kunci tanda tangan. Di CI kunci ini datang dari GitHub Secrets supaya semua
+// build punya tanda tangan yang sama, jadi APK baru bisa menimpa APK lama
+// tanpa uninstall.
+def keystorePath = System.getenv("CLIFT_KEYSTORE")
+
 android {
     namespace = "id.deepleakk.clift"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "id.deepleakk.clift"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode buildNumber
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,6 +32,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Kalau kunci tidak tersedia, blok ini sengaja tidak dideklarasikan sama
+        // sekali, supaya Gradle tetap memakai kunci debug bawaannya.
+        if (keystorePath && file(keystorePath).exists() && file(keystorePath).length() > 0) {
+            debug {
+                storeFile file(keystorePath)
+                storeType "PKCS12"
+                storePassword System.getenv("CLIFT_STORE_PASSWORD")
+                keyAlias System.getenv("CLIFT_KEY_ALIAS")
+                keyPassword System.getenv("CLIFT_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true

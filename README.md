@@ -1,10 +1,22 @@
-# Clift
+# Kurētune
 
-Pemutar YouTube Music pribadi untuk Android. Nama: Clift. Repo: Deepleakk/Clift.
+Pemutar YouTube Music pribadi untuk Android. Nama: Kurētune. Repo: Deepleakk/Clift (nama repo menyusul).
 
 Status: **Fase 1 selesai, Fase 2 jalan separuh.** Tab Cari sudah mengambil data asli dari
 YouTube Music lewat server lokal kecil. Home dan Koleksi masih data contoh. Belum ada audio,
 belum ada login. Lihat [docs/PLAN.md](docs/PLAN.md) untuk urutan fase.
+
+## Versi
+
+Skema `major.minor.build`:
+
+- `major` naik kalau ada perubahan besar
+- `minor` naik untuk perubahan biasa
+- `build` naik satu setiap build, otomatis dari nomor run GitHub Actions
+
+`versionCode` Android memakai nomor build yang sama, jadi APK baru selalu bisa menimpa APK lama
+tanpa uninstall. Syaratnya kunci tanda tangan tetap sama, karena itu CI memakai kunci dari
+GitHub Secrets, bukan kunci debug bawaan runner.
 
 ## Coba sekarang
 

@@ -8,6 +8,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Kunci tanda tangan yang sama di setiap build. Tanpa ini setiap runner
+      # membuat kunci debug baru, dan APK baru tidak bisa menimpa yang lama.
+      CLIFT_KEYSTORE: ${{ runner.temp }}/kuretune.p12
+      CLIFT_STORE_PASSWORD: ${{ secrets.KURETUNE_STORE_PASSWORD }}
+      CLIFT_KEY_ALIAS: kuretune
+      CLIFT_KEY_PASSWORD: ${{ secrets.KURETUNE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,12 +37,28 @@ jobs:
       - name: Sinkronkan Capacitor
         run: npx cap sync android
 
+      - name: Tulis kunci tanda tangan
+        run: |
+          if [ -n "${{ secrets.KURETUNE_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KURETUNE_KEYSTORE_BASE64 }}" | base64 -d > "$CLIFT_KEYSTORE"
+            echo "kunci tanda tangan disiapkan"
+          else
+            echo "secret kunci belum ada, memakai kunci debug runner"
+          fi
+
+      - name: Hitung versi
+        id: versi
+        run: |
+          BASE=$(node -p "const v=require('./package.json').version.split('.'); v[0]+'.'+v[1]")
+          echo "name=$BASE.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "versi: $BASE.${{ github.run_number }} build ${{ github.run_number }}"
+
       - name: Izinkan gradlew dijalankan
         run: chmod +x android/gradlew
 
       - name: Bangun APK debug
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace -PbuildNumber=${{ github.run_number }} -PappVersionName=${{ steps.versi.outputs.name }}
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4

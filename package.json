@@ -1,5 +1,5 @@
 {
-  "name": "clift",
+  "name": "kuretune",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,5 +11,6 @@
     "@capacitor/cli": "^9.1.1",
     "@capacitor/core": "^9.1.1",
     "youtubei.js": "^16.0.0"
-  }
+  },
+  "version": "0.1.0"
 }

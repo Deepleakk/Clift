@@ -95,3 +95,20 @@ Sesuai dial **MOTION 2**: gerak dipakai hanya untuk transisi antar tampilan dan 
 - Semua tombol kontrol, baris lagu, chip genre, dan tab navigasi memiliki area sentuh minimal **44x44 px** dengan jarak antar kontrol minimal `8px`.
 - Setiap elemen interaktif menggunakan elemen HTML native (`<button type="button">`, `<input type="range">`, `<input type="search">`) dengan `cursor: pointer`, `:focus-visible` berwarna `#F48452` (`2px solid`), serta `aria-label` untuk tombol ikon saja.
 - Halaman penuh memiliki satu `<h1>` per layar aktif, landmark `<main>` dan `<nav>`, serta mendukung navigasi keyboard (Tab, Enter/Space, dan Escape untuk menutup Now Playing penuh).
+
+
+---
+
+## 6. Arah ketiga: Editorial Hijau (dipakai sekarang)
+
+Arah "Warm Turntable" dan "Daylight Zine" dibatalkan. Yang dipakai sekarang:
+
+- **Gaya:** editorial, seperti halaman majalah. Judul serif, keterangan sans, garis rambut 1px
+  sebagai pemisah, sudut tajam, tanpa kartu, tanpa gradien, tanpa bayangan.
+- **Palet:** latar `#0e1410` (hijau sangat gelap, bukan hitam), tinta `#edeae3`, keterangan
+  `#9aa69b`, aksen matcha `#a8c686`, garis `#223027`. Kontras: 15.5:1, 7.4:1, 9.8:1, semua lolos AA.
+- **Sampul:** warna solid dari delapan nada hijau dan tanah, karena gambar asli belum ada.
+  Ini pengganti yang jelas, bukan gradien dekoratif.
+- **Tipografi:** serif untuk judul dan label bagian, sans untuk kicker, tanggal, nama artis,
+  dan durasi. Nama aplikasi memakai kicker huruf besar berspasi lebar, satu-satunya tempat
+  gaya itu dipakai.

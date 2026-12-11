@@ -1,4 +1,4 @@
-package id.deepleakk.clift;
+package com.kure.tune;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

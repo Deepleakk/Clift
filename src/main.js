@@ -1,4 +1,4 @@
 import { renderHome } from "./screens/home.js";
 
-// Tahap sekarang: hanya Beranda, tanpa navigasi dan tanpa pemutaran.
+// Satu layar: Beranda. Belum ada navigasi, belum ada pemutaran.
 renderHome();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,37 +9,46 @@
   <link rel="stylesheet" href="./src/styles/app.css" />
 </head>
 <body>
-<div class="app-shell">
-    <main class="screens" id="main-scroll">
-      <!-- HOME -->
-      <section class="screen is-active" id="screen-home" aria-labelledby="home-heading">
-        <div class="screen-header">
-          <h1 class="h1-display" id="home-heading">Selamat malam</h1>
-          <span class="demo-tag">Data Contoh</span>
-        </div>
+  <div class="app-shell">
+    <main>
+      <header class="masthead">
+        <p class="kicker">Kurētune</p>
+        <h1 class="lede" id="greeting">Good evening, user</h1>
+        <p class="dateline" id="dateline"></p>
+      </header>
 
-        <div class="section-block">
-          <div class="hero-card" id="home-hero"></div>
-        </div>
-
-        <div class="section-block">
-          <h2 class="section-title">Baru diputar</h2>
-          <div class="recent-grid" id="home-recent"></div>
-        </div>
-
-        <div class="section-block">
-          <h2 class="section-title">Dibuat untukmu</h2>
-          <div class="shelf-scroll" id="home-mixes"></div>
-        </div>
-
-        <div class="section-block">
-          <h2 class="section-title">Pilihan cepat</h2>
-          <div class="track-list" id="home-quick"></div>
-        </div>
+      <section class="block" aria-labelledby="h-made">
+        <h2 class="section-label" id="h-made">Made for you</h2>
+        <div id="featured"></div>
       </section>
 
-    </main>
+      <section class="block" aria-labelledby="h-continue">
+        <h2 class="section-label" id="h-continue">Continue listening</h2>
+        <ul class="rows" id="continue"></ul>
+      </section>
 
+      <section class="block" aria-labelledby="h-recent">
+        <h2 class="section-label" id="h-recent">Recently played</h2>
+        <div class="shelf" id="recent"></div>
+      </section>
+
+      <section class="block" aria-labelledby="h-forgotten">
+        <h2 class="section-label" id="h-forgotten">Forgotten playlists</h2>
+        <div class="shelf" id="forgotten"></div>
+      </section>
+
+      <section class="block" aria-labelledby="h-again">
+        <h2 class="section-label" id="h-again">Listen again</h2>
+        <ul class="rows rows-roomy" id="again"></ul>
+      </section>
+
+      <section class="block" aria-labelledby="h-quick">
+        <h2 class="section-label" id="h-quick">Quick picks</h2>
+        <ul class="rows" id="quick"></ul>
+      </section>
+
+      <p class="colophon">Sample data · not connected to YouTube yet</p>
+    </main>
   </div>
 
   <script type="module" src="./src/main.js"></script>

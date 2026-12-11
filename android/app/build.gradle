@@ -18,10 +18,10 @@ def appVersionName = (project.findProperty("appVersionName") ?: "0.1.0").toStrin
 def keystorePath = System.getenv("CLIFT_KEYSTORE")
 
 android {
-    namespace = "id.deepleakk.clift"
+    namespace = "com.kure.tune"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "id.deepleakk.clift"
+        applicationId "com.kure.tune"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode buildNumber
         versionName appVersionName

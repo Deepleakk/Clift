@@ -1,94 +1,133 @@
-import { $, clear, setArtClass } from "../dom.js";
-import { MIXES, TRACKS } from "../data/mock.js";
-import { makeTrackRow } from "../components/track-row.js";
+import { $, clear, fmt } from "../dom.js";
+import { CONTINUE, FEATURED, FORGOTTEN, LISTEN_AGAIN, QUICK_PICKS, RECENTLY_PLAYED } from "../data/mock.js";
 
 const GREETINGS = [
-  { until: 4, text: "Selamat malam" },
-  { until: 11, text: "Selamat pagi" },
-  { until: 15, text: "Selamat siang" },
-  { until: 19, text: "Selamat sore" },
-  { until: 24, text: "Selamat malam" },
+  { until: 5, text: "Good night" },
+  { until: 11, text: "Good morning" },
+  { until: 17, text: "Good afternoon" },
+  { until: 22, text: "Good evening" },
+  { until: 24, text: "Good night" },
 ];
 
 export function greetingFor(hour) {
-  return GREETINGS.find((entry) => hour < entry.until)?.text ?? "Selamat malam";
+  return GREETINGS.find((entry) => hour < entry.until)?.text ?? "Good evening";
 }
 
-// Beranda. Satu layar, isi contoh. Belum ada navigasi dan belum ada pemutaran:
-// yang dibangun dulu adalah susunan dan hierarkinya.
-export function renderHome(now = new Date()) {
-  $("#home-heading").textContent = greetingFor(now.getHours());
+function dateLine(now) {
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(now);
+}
 
-  // Satu kartu besar sebagai titik fokus, bukan deretan kartu yang sama rata.
-  const hero = clear($("#home-hero"));
-  const latest = TRACKS[0];
+function art(tone, className) {
+  const el = document.createElement("span");
+  el.className = `art ${tone}${className ? ` ${className}` : ""}`;
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
 
-  const heroArt = document.createElement("span");
-  heroArt.className = "art hero-art";
-  heroArt.setAttribute("aria-hidden", "true");
-  setArtClass(heroArt, latest.art);
+function text(tag, className, value) {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = value;
+  return el;
+}
 
-  const heroMeta = document.createElement("span");
-  heroMeta.className = "hero-meta";
-  const heroLabel = document.createElement("span");
-  heroLabel.className = "hero-label";
-  heroLabel.textContent = "Lanjutkan mendengarkan";
-  const heroTitle = document.createElement("span");
-  heroTitle.className = "hero-title";
-  heroTitle.textContent = latest.title;
-  const heroSub = document.createElement("span");
-  heroSub.className = "track-artist";
-  heroSub.textContent = `${latest.artist} • ${latest.album}`;
-  heroMeta.append(heroLabel, heroTitle, heroSub);
+function renderFeatured() {
+  const host = clear($("#featured"));
+  const figure = document.createElement("figure");
+  figure.className = "feature";
 
-  hero.append(heroArt, heroMeta);
+  const caption = document.createElement("figcaption");
+  caption.className = "feature-caption";
+  caption.append(
+    text("span", "kicker", FEATURED.author),
+    text("span", "feature-title", FEATURED.title),
+    text("span", "feature-note", FEATURED.note)
+  );
 
-  const recent = clear($("#home-recent"));
-  TRACKS.slice(1, 5).forEach((track) => {
-    const item = document.createElement("div");
-    item.className = "recent-item";
+  figure.append(art(FEATURED.tone, "feature-art"), caption);
+  host.appendChild(figure);
+}
 
-    const art = document.createElement("span");
-    art.className = "art";
-    art.setAttribute("aria-hidden", "true");
-    setArtClass(art, track.art);
+function renderContinue() {
+  const list = clear($("#continue"));
 
+  CONTINUE.forEach((item, index) => {
+    const row = document.createElement("li");
+    row.className = "row";
+    row.append(
+      text("span", "row-index", String(index + 1).padStart(2, "0")),
+      (() => {
+        const meta = document.createElement("span");
+        meta.className = "row-meta";
+        meta.append(text("span", "row-title", item.title), text("span", "row-sub", item.artist));
+        return meta;
+      })(),
+      text("span", "row-tail kicker", "Playlist")
+    );
+    list.appendChild(row);
+  });
+}
+
+function renderShelf(hostId, items) {
+  const host = clear($(`#${hostId}`));
+
+  items.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "shelf-item";
+    card.append(
+      art(item.tone),
+      text("h3", "shelf-title", item.title),
+      text("p", "shelf-sub", item.author)
+    );
+    host.appendChild(card);
+  });
+}
+
+function renderListenAgain() {
+  const list = clear($("#again"));
+
+  LISTEN_AGAIN.forEach((item) => {
+    const row = document.createElement("li");
+    row.className = "row row-tall";
     const meta = document.createElement("span");
-    meta.className = "recent-meta";
-    const name = document.createElement("span");
-    name.className = "track-name";
-    name.textContent = track.title;
-    const artist = document.createElement("span");
-    artist.className = "track-artist";
-    artist.textContent = track.artist;
-    meta.append(name, artist);
-
-    item.append(art, meta);
-    recent.appendChild(item);
+    meta.className = "row-meta";
+    meta.append(text("span", "row-title", item.title), text("span", "row-sub", item.author));
+    row.append(art(item.tone, "row-art"), meta);
+    list.appendChild(row);
   });
+}
 
-  const mixes = clear($("#home-mixes"));
-  MIXES.forEach((mix) => {
-    const card = document.createElement("div");
-    card.className = "mix-card";
+function renderQuickPicks() {
+  const list = clear($("#quick"));
 
-    const art = document.createElement("span");
-    art.className = "art";
-    art.setAttribute("aria-hidden", "true");
-    setArtClass(art, mix.art);
-
-    const title = document.createElement("span");
-    title.className = "mix-title";
-    title.textContent = mix.title;
-
-    const sub = document.createElement("span");
-    sub.className = "mix-sub";
-    sub.textContent = mix.sub;
-
-    card.append(art, title, sub);
-    mixes.appendChild(card);
+  QUICK_PICKS.forEach((track) => {
+    const row = document.createElement("li");
+    row.className = "row";
+    const meta = document.createElement("span");
+    meta.className = "row-meta";
+    meta.append(text("span", "row-title", track.title), text("span", "row-sub", track.artist));
+    row.append(
+      art(track.tone, "row-art-sm"),
+      meta,
+      text("span", "row-tail", fmt(track.durationSec))
+    );
+    list.appendChild(row);
   });
+}
 
-  const quick = clear($("#home-quick"));
-  TRACKS.forEach((track) => quick.appendChild(makeTrackRow(track)));
+// Beranda. Satu layar, isi contoh, tanpa pemutaran dan tanpa navigasi.
+export function renderHome(now = new Date()) {
+  $("#greeting").textContent = `${greetingFor(now.getHours())}, user`;
+  $("#dateline").textContent = dateLine(now);
+
+  renderFeatured();
+  renderContinue();
+  renderShelf("recent", RECENTLY_PLAYED);
+  renderShelf("forgotten", FORGOTTEN);
+  renderListenAgain();
+  renderQuickPicks();
 }

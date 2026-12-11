@@ -64,14 +64,22 @@ lewat satu tempat supaya mudah dipindah ke Capacitor.
 
 ## Yang sudah jalan
 
-- Satu layar: **Beranda**, tanpa dock navigasi dan tanpa pemutar
-- Kartu fokus "Lanjutkan mendengarkan", rak "Baru diputar", rak "Dibuat untukmu",
-  dan daftar "Pilihan cepat"
-- Semua isinya masih data contoh; belum ada tombol, jadi tidak ada kontrol yang diam
-- Sapaan berubah menurut jam (pagi, siang, sore, malam)
+Satu layar: **Beranda**. Tanpa dock navigasi, tanpa pemutar, tanpa tombol sama sekali.
 
-Layar Cari, Koleksi, detail album, lirik, dan pemutar sudah pernah dibuat, lalu dibatalkan
-karena Beranda belum selesai. Kodenya masih ada di riwayat git kalau nanti dibutuhkan lagi.
+Urutan bagiannya:
+
+1. Kepala halaman: `Good <time>, user` dan tanggal
+2. **Made for you** - satu sorotan besar
+3. **Continue listening** - daftar bernomor
+4. **Recently played** - rak geser
+5. **Forgotten playlists** - rak geser
+6. **Listen again** - baris dengan sampul
+7. **Quick picks** - daftar dengan durasi
+
+Gaya: editorial. Judul huruf serif, keterangan sans, pemisah berupa garis rambut, sudut tajam,
+tanpa kartu, tanpa gradien, tanpa bayangan. Palet hijau gelap dengan aksen matcha.
+
+Semua isi masih data contoh, dan halaman menandainya sendiri di bagian bawah.
 
 ## Yang belum
 

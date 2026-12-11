@@ -1,4 +1,4 @@
-use clift_core::{collect_tracks, Track};
+use kuretune_core::{collect_tracks, Track};
 use serde_json::json;
 
 fn sample() -> serde_json::Value {

@@ -15,7 +15,7 @@ def appVersionName = (project.findProperty("appVersionName") ?: "0.1.0").toStrin
 // Kunci tanda tangan. Di CI kunci ini datang dari GitHub Secrets supaya semua
 // build punya tanda tangan yang sama, jadi APK baru bisa menimpa APK lama
 // tanpa uninstall.
-def keystorePath = System.getenv("CLIFT_KEYSTORE")
+def keystorePath = System.getenv("KURETUNE_KEYSTORE")
 
 android {
     namespace = "com.kure.tune"
@@ -39,9 +39,9 @@ android {
             debug {
                 storeFile file(keystorePath)
                 storeType "PKCS12"
-                storePassword System.getenv("CLIFT_STORE_PASSWORD")
-                keyAlias System.getenv("CLIFT_KEY_ALIAS")
-                keyPassword System.getenv("CLIFT_KEY_PASSWORD")
+                storePassword System.getenv("KURETUNE_STORE_PASSWORD")
+                keyAlias System.getenv("KURETUNE_KEY_ALIAS")
+                keyPassword System.getenv("KURETUNE_KEY_PASSWORD")
             }
         }
     }

@@ -1,4 +1,4 @@
-# Spesifikasi UI: Clift (arah Warm Turntable)
+# Spesifikasi UI: Kurētune
 
 > Design Read: Aplikasi pemutar musik mobile untuk pendengar harian, dengan bahasa visual analog-studio yang hangat dan terstruktur, dial **ENERGY 2 / RHYTHM 2 / MOTION 2**.
 
@@ -100,6 +100,9 @@ Sesuai dial **MOTION 2**: gerak dipakai hanya untuk transisi antar tampilan dan 
 ---
 
 ## 6. Arah ketiga: Editorial Hijau (dipakai sekarang)
+
+Bagian 1 sampai 5 di atas adalah riwayat: arah "Warm Turntable" dan "Daylight Zine" sudah dibatalkan.
+Yang berlaku sekarang hanya bagian ini.
 
 Arah "Warm Turntable" dan "Daylight Zine" dibatalkan. Yang dipakai sekarang:
 

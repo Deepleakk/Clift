@@ -1,6 +1,6 @@
 //! Alat baris perintah kecil untuk mencoba mesin tanpa antarmuka.
 //!
-//!   clift-core parse berkas.json
+//!   kuretune-core parse berkas.json
 //!
 //! Berkasnya adalah respons mentah `youtubei/v1/search`. Cara mendapatkannya
 //! ada di README bagian "Mengambil respons mentah".
@@ -9,15 +9,15 @@ use std::env;
 use std::fs;
 use std::process::ExitCode;
 
-use clift_core::net;
-use clift_core::{collect_tracks, Track};
+use kuretune_core::net;
+use kuretune_core::{collect_tracks, Track};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
 
     match args.as_slice() {
         [command, query] if command == "search" => {
-            let cookie = std::env::var("CLIFT_COOKIE").ok();
+            let cookie = std::env::var("KURETUNE_COOKIE").ok();
             match net::search_raw(query, cookie.as_deref()) {
                 Ok(value) => {
                     let tracks = collect_tracks(&value);
@@ -48,8 +48,8 @@ fn main() -> ExitCode {
         },
         _ => {
             eprintln!("pakai:");
-            eprintln!("  clift-core search \"<kata kunci>\"   cari langsung ke YouTube Music");
-            eprintln!("  clift-core parse <berkas-json>      baca respons mentah dari berkas");
+            eprintln!("  kuretune-core search \"<kata kunci>\"   cari langsung ke YouTube Music");
+            eprintln!("  kuretune-core parse <berkas-json>      baca respons mentah dari berkas");
             ExitCode::FAILURE
         }
     }

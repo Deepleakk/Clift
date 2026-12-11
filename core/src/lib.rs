@@ -1,4 +1,4 @@
-//! Mesin Clift.
+//! Mesin Kurētune.
 //!
 //! Bagian ini sengaja dipisah dari antarmuka. Tugasnya cuma dua:
 //! menerjemahkan respons YouTube Music menjadi daftar lagu yang rapi, dan

@@ -1,6 +1,6 @@
 # Kurētune
 
-Pemutar YouTube Music pribadi untuk Android. Nama: Kurētune. Repo: Deepleakk/Clift (nama repo menyusul).
+Pemutar YouTube Music pribadi untuk Android. Nama: Kurētune. Repo: Deepleakk/Kuretune.
 
 Status: **Fase 1 selesai, Fase 2 jalan separuh.** Tab Cari sudah mengambil data asli dari
 YouTube Music lewat server lokal kecil. Home dan Koleksi masih data contoh. Belum ada audio,

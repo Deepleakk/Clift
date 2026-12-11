@@ -11,10 +11,10 @@ jobs:
     env:
       # Kunci tanda tangan yang sama di setiap build. Tanpa ini setiap runner
       # membuat kunci debug baru, dan APK baru tidak bisa menimpa yang lama.
-      CLIFT_KEYSTORE: /tmp/kuretune.p12
-      CLIFT_STORE_PASSWORD: ${{ secrets.KURETUNE_STORE_PASSWORD }}
-      CLIFT_KEY_ALIAS: kuretune
-      CLIFT_KEY_PASSWORD: ${{ secrets.KURETUNE_KEY_PASSWORD }}
+      KURETUNE_KEYSTORE: /tmp/kuretune.p12
+      KURETUNE_STORE_PASSWORD: ${{ secrets.KURETUNE_STORE_PASSWORD }}
+      KURETUNE_KEY_ALIAS: kuretune
+      KURETUNE_KEY_PASSWORD: ${{ secrets.KURETUNE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +40,7 @@ jobs:
       - name: Tulis kunci tanda tangan
         run: |
           if [ -n "${{ secrets.KURETUNE_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.KURETUNE_KEYSTORE_BASE64 }}" | base64 -d > "$CLIFT_KEYSTORE"
+            echo "${{ secrets.KURETUNE_KEYSTORE_BASE64 }}" | base64 -d > "$KURETUNE_KEYSTORE"
             echo "kunci tanda tangan disiapkan"
           else
             echo "secret kunci belum ada, memakai kunci debug runner"
@@ -63,6 +63,6 @@ jobs:
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
-          name: clift-debug-apk
+          name: kuretune-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

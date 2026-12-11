@@ -24,7 +24,7 @@ sesuai rencana yang sudah disepakati.
 ```bash
 npm install @capacitor/core @capacitor/cli
 npm install @capacitor/android @capacitor/http
-npx cap init "Clift" id.deepleakk.clift --web-dir=.
+npx cap init "Kurētune" com.kure.tune --web-dir=www
 npx cap add android
 ```
 

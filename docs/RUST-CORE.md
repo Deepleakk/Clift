@@ -24,7 +24,7 @@ Total waktu build pertama di HP: sekitar dua menit untuk 300 lebih crate. Build 
 
 **Catatan penting soal `/sdcard`:** partisi itu tidak bisa mengeksekusi biner, jadi `cargo` gagal
 dengan "Permission denied" pada build script. Set `CARGO_TARGET_DIR` ke luar `/sdcard`, misalnya
-`$HOME/.cache/clift-target`.
+`$HOME/.cache/kuretune-target`.
 
 ---
 
@@ -32,7 +32,7 @@ dengan "Permission denied" pada build script. Set `CARGO_TARGET_DIR` ke luar `/s
 
 ```bash
 cd core
-CARGO_TARGET_DIR=$HOME/.cache/clift-target cargo run -- search "daft punk"
+CARGO_TARGET_DIR=$HOME/.cache/kuretune-target cargo run -- search "daft punk"
 ```
 
 Hasilnya 20 lagu dengan judul, artis, album, dan durasi asli dari YouTube Music. Tidak ada Node,

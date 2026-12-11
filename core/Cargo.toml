@@ -1,8 +1,8 @@
 [package]
-name = "clift-core"
+name = "kuretune-core"
 version = "0.1.0"
 edition = "2021"
-description = "Mesin Clift: pengurai respons YouTube Music"
+description = "Mesin Kurētune: pengurai dan pengambil data YouTube Music"
 license = "GPL-3.0-or-later"
 
 [dependencies]

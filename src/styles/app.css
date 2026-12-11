@@ -108,16 +108,16 @@ button {
 
 /* ---------- Dock melayang ---------- */
 
+/* Mengepit isi: lebarnya mengikuti tombol, tidak dilebarkan sampai penuh. */
 .dock {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(15px + env(safe-area-inset-bottom, 0px));
-  width: min(420px, calc(100% - 40px));
-  height: 56px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
   align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
   background: var(--card);
   border: 1px solid var(--rule);
   border-radius: 999px;
@@ -125,11 +125,11 @@ button {
 }
 
 .dock-btn {
+  width: 52px;
   height: 48px;
-  margin: 0 8px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 24px;
   color: var(--ink-dim);
 }
 
@@ -141,19 +141,19 @@ button {
   background: var(--card-high);
 }
 
-/* Tombol cari: bulatan hijau lebih besar, terangkat sedikit dari dock. */
+/* Tombol cari: persegi panjang hijau, sedikit lebih tinggi dari dock,
+   tanpa digeser ke atas. */
 .dock-search {
-  width: 56px;
+  width: 64px;
   height: 56px;
-  justify-self: center;
-  margin: 0;
+  border-radius: 20px;
   background: var(--accent);
-  color: #0c120d;
-  transform: translateY(-5px);
+  color: #0b110c;
 }
 
 .dock-search:active {
   background: var(--accent);
+  color: #0b110c;
   filter: brightness(0.94);
 }
 
@@ -383,40 +383,57 @@ button {
   gap: 10px;
 }
 
+/* Kartunya 4:5, sampulnya tetap 1:1; sisa ruang dipakai keterangan. */
 .tile {
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  aspect-ratio: 4 / 5;
+}
+
+.tile-media {
+  position: relative;
 }
 
 .tile-thumb {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
+}
+
+.tile-media .more {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  color: var(--ink);
+  background: rgba(9, 14, 11, 0.5);
 }
 
 .tile-cap {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  padding: 10px 12px 0;
+  gap: 0;
+  padding: 5px 9px 4px;
   min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 
 .tile-title {
   font-family: var(--display);
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tile-sub {
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
+  line-height: 1.35;
   color: var(--ink-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -445,30 +462,46 @@ button {
 }
 
 .rail-item {
-  flex: 0 0 128px;
+  flex: 0 0 150px;
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  aspect-ratio: 4 / 5;
+}
+
+.rail-media {
+  position: relative;
+}
+
+.rail-media .more {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  color: var(--ink);
+  background: rgba(9, 14, 11, 0.5);
 }
 
 .rail-thumb {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
 }
 
 .rail-cap {
-  padding: 8px 10px 0;
+  padding: 4px 9px 3px;
   min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 
 .rail-title {
   display: block;
   font-family: var(--display);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -476,7 +509,8 @@ button {
 
 .rail-sub {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
+  line-height: 1.35;
   color: var(--ink-dim);
   white-space: nowrap;
   overflow: hidden;
@@ -693,14 +727,17 @@ button {
   inset: 0;
   z-index: 35;
   background: transparent;
+  pointer-events: none;
   backdrop-filter: blur(0px);
   -webkit-backdrop-filter: blur(0px);
-  transition: backdrop-filter 260ms ease, -webkit-backdrop-filter 260ms ease;
+  transition: backdrop-filter 240ms ease, -webkit-backdrop-filter 240ms ease;
 }
 
+/* Radius diturunkan dan saturate dibuang: blur penuh layar mahal di WebView. */
 .menu-scrim.is-on {
-  backdrop-filter: blur(14px) saturate(1.05);
-  -webkit-backdrop-filter: blur(14px) saturate(1.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
 }
 
 .menu-scrim[hidden] {

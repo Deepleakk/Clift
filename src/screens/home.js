@@ -35,8 +35,8 @@ function menuButton(id, title) {
   button.setAttribute("aria-haspopup", "dialog");
   button.innerHTML =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-    '<circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle>' +
-    '<circle cx="19" cy="12" r="1.8"></circle></svg>';
+    '<circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle>' +
+    '<circle cx="12" cy="19" r="1.8"></circle></svg>';
   return button;
 }
 
@@ -81,11 +81,14 @@ function renderRecent() {
 
   RECENTLY_PLAYED.forEach((item) => {
     const cell = el("li", "tile");
-    cell.append(thumb(item.tone, "tile-thumb"));
+
+    const media = el("div", "tile-media");
+    media.append(thumb(item.tone, "tile-thumb"), menuButton(item.id, item.title));
 
     const cap = el("div", "tile-cap");
     cap.append(el("span", "tile-title", item.title), el("span", "tile-sub", item.uploader));
-    cell.append(cap, menuButton(item.id, item.title));
+
+    cell.append(media, cap);
     host.appendChild(cell);
   });
 }
@@ -95,11 +98,14 @@ function renderRail() {
 
   FORGOTTEN.forEach((item) => {
     const cell = el("li", "rail-item");
-    cell.append(thumb(item.tone, "rail-thumb"));
+
+    const media = el("div", "rail-media");
+    media.append(thumb(item.tone, "rail-thumb"), menuButton(item.id, item.title));
 
     const cap = el("div", "rail-cap");
     cap.append(el("span", "rail-title", item.title), el("span", "rail-sub", item.uploader));
-    cell.append(cap, menuButton(item.id, item.title));
+
+    cell.append(media, cap);
     host.appendChild(cell);
   });
 }
@@ -200,10 +206,10 @@ export function openMenu(button) {
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
 
-  scrim.hidden = false;
   menu.setAttribute("aria-hidden", "false");
-  // Blur baru dinyalakan di frame berikutnya supaya transisinya terlihat.
-  requestAnimationFrame(() => scrim.classList.add("is-on"));
+  // Blur dinyalakan langsung. Lapisan ini tidak pernah disembunyikan lagi,
+  // jadi membuka panel sebelum animasi tutup selesai tidak mematikan blur.
+  scrim.classList.add("is-on");
 
   // Ukur dulu tanpa animasi supaya kartu bisa diletakkan tanpa keluar layar.
   menu.classList.add("is-measuring");
@@ -259,17 +265,17 @@ export function closeMenu() {
   scrim.classList.remove("is-on");
 
   const done = () => {
-    scrim.hidden = true;
     menu.removeEventListener("transitionend", done);
 
+    // Kalau panel sudah dibuka lagi sebelum transisi tutup selesai, jangan
+    // lepaskan kartunya.
+    if (menu.classList.contains("is-open")) return;
+
     // Kartu baru dilepas dari lapisan atas setelah blur selesai menghilang.
-    // Kalau dilepas lebih awal, dia sempat ikut diburamkan.
     if (liftedCard) {
       liftedCard.classList.remove("is-lifted");
       liftedCard = null;
     }
-
-    if (activeButton) activeButton.focus();
   };
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) done();

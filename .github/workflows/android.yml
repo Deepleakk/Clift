@@ -63,9 +63,29 @@ jobs:
           echo "gagal setelah tiga percobaan"
           exit 1
 
-      - name: Unggah APK
+      - name: Bangun APK rilis
+        run: |
+          for attempt in 1 2 3; do
+            echo "percobaan $attempt"
+            if ./gradlew assembleRelease --no-daemon \
+              -PbuildNumber=${{ github.run_number }} \
+              -PappVersionName=${{ steps.versi.outputs.name }}; then
+              exit 0
+            fi
+            sleep 20
+          done
+          exit 1
+
+      - name: Unggah APK debug
         uses: actions/upload-artifact@v4
         with:
-          name: kuretune-native-apk
+          name: kuretune-native-debug
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Unggah APK rilis
+        uses: actions/upload-artifact@v4
+        with:
+          name: kuretune-native-release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error

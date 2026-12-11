@@ -1,5 +1,5 @@
 import { $, clear, fmt } from "../dom.js";
-import { CONTINUE, FEATURED, FORGOTTEN, LISTEN_AGAIN, QUICK_PICKS, RECENTLY_PLAYED } from "../data/mock.js";
+import { CONTINUE, FEATURED, FORGOTTEN, LISTEN_AGAIN, QUICK_PICKS, RECENTLY_PLAYED, SUGGESTIONS } from "../data/mock.js";
 
 const GREETINGS = [
   { until: 5, text: "Good night" },
@@ -13,121 +13,113 @@ export function greetingFor(hour) {
   return GREETINGS.find((entry) => hour < entry.until)?.text ?? "Good evening";
 }
 
-function dateLine(now) {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(now);
+function el(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
 }
 
-function art(tone, className) {
-  const el = document.createElement("span");
-  el.className = `art ${tone}${className ? ` ${className}` : ""}`;
-  el.setAttribute("aria-hidden", "true");
-  return el;
+function thumb(tone, className) {
+  const node = el("span", `thumb ${tone} ${className}`);
+  node.setAttribute("aria-hidden", "true");
+  return node;
 }
 
-function text(tag, className, value) {
-  const el = document.createElement(tag);
-  el.className = className;
-  el.textContent = value;
-  return el;
+function menuButton(title) {
+  const button = el("button", "more");
+  button.type = "button";
+  button.dataset.menuTitle = title;
+  button.setAttribute("aria-label", `Options for ${title}`);
+  button.innerHTML =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle>' +
+    '<circle cx="19" cy="12" r="1.8"></circle></svg>';
+  return button;
+}
+
+function textBlock(title, uploader, className = "card") {
+  const meta = el("div", `${className}-meta`);
+  const text = el("div", `${className}-text`);
+  text.append(el("span", `${className}-title`, title), el("span", `${className}-sub`, uploader));
+  meta.append(text, menuButton(title));
+  return meta;
+}
+
+function renderSuggestions() {
+  const list = clear($("#suggestions"));
+  SUGGESTIONS.forEach((tag) => {
+    list.appendChild(el("li", "chip", `#${tag}`));
+  });
 }
 
 function renderFeatured() {
   const host = clear($("#featured"));
-  const figure = document.createElement("figure");
-  figure.className = "feature";
 
-  const caption = document.createElement("figcaption");
-  caption.className = "feature-caption";
-  caption.append(
-    text("span", "kicker", FEATURED.author),
-    text("span", "feature-title", FEATURED.title),
-    text("span", "feature-note", FEATURED.note)
-  );
-
-  figure.append(art(FEATURED.tone, "feature-art"), caption);
-  host.appendChild(figure);
-}
-
-function renderContinue() {
-  const list = clear($("#continue"));
-
-  CONTINUE.forEach((item, index) => {
-    const row = document.createElement("li");
-    row.className = "row";
-    row.append(
-      text("span", "row-index", String(index + 1).padStart(2, "0")),
-      (() => {
-        const meta = document.createElement("span");
-        meta.className = "row-meta";
-        meta.append(text("span", "row-title", item.title), text("span", "row-sub", item.artist));
-        return meta;
-      })(),
-      text("span", "row-tail kicker", "Playlist")
-    );
-    list.appendChild(row);
-  });
-}
-
-function renderShelf(hostId, items) {
-  const host = clear($(`#${hostId}`));
-
-  items.forEach((item) => {
-    const card = document.createElement("article");
-    card.className = "shelf-item";
-    card.append(
-      art(item.tone),
-      text("h3", "shelf-title", item.title),
-      text("p", "shelf-sub", item.author)
-    );
+  FEATURED.slice(0, 5).forEach((item) => {
+    const card = el("article", "feature-card");
+    card.append(thumb(item.tone, "feature-thumb"), textBlock(item.title, item.uploader, "feature"));
     host.appendChild(card);
   });
 }
 
-function renderListenAgain() {
-  const list = clear($("#again"));
+function renderCardList(hostId, items, options = {}) {
+  const list = clear($(`#${hostId}`));
 
-  LISTEN_AGAIN.forEach((item) => {
-    const row = document.createElement("li");
-    row.className = "row row-tall";
-    const meta = document.createElement("span");
-    meta.className = "row-meta";
-    meta.append(text("span", "row-title", item.title), text("span", "row-sub", item.author));
-    row.append(art(item.tone, "row-art"), meta);
+  items.forEach((item) => {
+    const row = el("li", "card");
+    const art = thumb(item.tone, options.big ? "thumb-lg" : "thumb-sm");
+    const meta = textBlock(item.title, item.uploader);
+    const parts = [art, meta];
+
+    if (item.durationSec) {
+      parts.push(el("span", "card-tail", fmt(item.durationSec)));
+    }
+
+    row.append(...parts);
     list.appendChild(row);
   });
 }
 
-function renderQuickPicks() {
-  const list = clear($("#quick"));
-
-  QUICK_PICKS.forEach((track) => {
-    const row = document.createElement("li");
-    row.className = "row";
-    const meta = document.createElement("span");
-    meta.className = "row-meta";
-    meta.append(text("span", "row-title", track.title), text("span", "row-sub", track.artist));
-    row.append(
-      art(track.tone, "row-art-sm"),
-      meta,
-      text("span", "row-tail", fmt(track.durationSec))
-    );
-    list.appendChild(row);
-  });
-}
-
-// Beranda. Satu layar, isi contoh, tanpa pemutaran dan tanpa navigasi.
 export function renderHome(now = new Date()) {
   $("#greeting").textContent = `${greetingFor(now.getHours())}, user`;
-  $("#dateline").textContent = dateLine(now);
 
+  renderSuggestions();
   renderFeatured();
-  renderContinue();
-  renderShelf("recent", RECENTLY_PLAYED);
-  renderShelf("forgotten", FORGOTTEN);
-  renderListenAgain();
-  renderQuickPicks();
+  renderCardList("continue", CONTINUE);
+  renderCardList("recent", RECENTLY_PLAYED);
+  renderCardList("forgotten", FORGOTTEN);
+  renderCardList("again", LISTEN_AGAIN, { big: true });
+  renderCardList("quick", QUICK_PICKS);
+}
+
+/* ---------- Menu titik tiga ---------- */
+
+export function openMenu(title) {
+  const sheet = $("#menu-sheet");
+  $("#menu-title").textContent = title;
+  sheet.classList.add("is-open");
+  sheet.setAttribute("aria-hidden", "false");
+  $("#menu-close").focus();
+}
+
+export function closeMenu() {
+  const sheet = $("#menu-sheet");
+  sheet.classList.remove("is-open");
+  sheet.setAttribute("aria-hidden", "true");
+}
+
+export function wireMenu() {
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(".more");
+    if (button) {
+      openMenu(button.dataset.menuTitle);
+      return;
+    }
+    if (event.target.closest("#menu-close")) closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("#menu-sheet").classList.contains("is-open")) closeMenu();
+  });
 }

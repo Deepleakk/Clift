@@ -12,43 +12,58 @@
   <div class="app-shell">
     <main>
       <header class="masthead">
-        <p class="kicker">Kurētune</p>
-        <h1 class="lede" id="greeting">Good evening, user</h1>
-        <p class="dateline" id="dateline"></p>
+        <h1 class="lede" id="greeting">Good afternoon, user</h1>
+        <button type="button" class="avatar" id="profile" aria-label="Profile menu">
+          <span aria-hidden="true">U</span>
+        </button>
       </header>
+
+      <nav class="suggestions" aria-label="Suggested genres">
+        <ul class="chips" id="suggestions"></ul>
+      </nav>
 
       <section class="block" aria-labelledby="h-made">
         <h2 class="section-label" id="h-made">Made for you</h2>
-        <div id="featured"></div>
+        <div class="carousel" id="featured"></div>
       </section>
 
       <section class="block" aria-labelledby="h-continue">
         <h2 class="section-label" id="h-continue">Continue listening</h2>
-        <ul class="rows" id="continue"></ul>
+        <ul class="cards" id="continue"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-recent">
         <h2 class="section-label" id="h-recent">Recently played</h2>
-        <div class="shelf" id="recent"></div>
+        <ul class="cards" id="recent"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-forgotten">
         <h2 class="section-label" id="h-forgotten">Forgotten playlists</h2>
-        <div class="shelf" id="forgotten"></div>
+        <ul class="cards" id="forgotten"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-again">
         <h2 class="section-label" id="h-again">Listen again</h2>
-        <ul class="rows rows-roomy" id="again"></ul>
+        <ul class="cards" id="again"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-quick">
         <h2 class="section-label" id="h-quick">Quick picks</h2>
-        <ul class="rows" id="quick"></ul>
+        <ul class="cards" id="quick"></ul>
       </section>
 
       <p class="colophon">Sample data · not connected to YouTube yet</p>
     </main>
+
+    <!-- Lembar menu titik tiga -->
+    <section class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-hidden="true">
+      <div class="sheet-panel">
+        <p class="sheet-kicker">Options</p>
+        <h2 class="sheet-title" id="menu-title">Item</h2>
+        <p class="sheet-note">Menu lengkap menyusul setelah pemutaran jadi.</p>
+        <button type="button" class="sheet-close" id="menu-close">Close</button>
+      </div>
+    </section>
   </div>
 
   <script type="module" src="./src/main.js"></script>

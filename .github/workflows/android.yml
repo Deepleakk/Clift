@@ -28,6 +28,15 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Simpan cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Pasang dependency
         run: npm ci
 
@@ -58,7 +67,20 @@ jobs:
 
       - name: Bangun APK debug
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace -PbuildNumber=${{ github.run_number }} -PappVersionName=${{ steps.versi.outputs.name }}
+        # Maven Central kadang membalas 429; coba ulang, cache membuat percobaan
+        # berikutnya tidak mengunduh dari awal.
+        run: |
+          for attempt in 1 2 3; do
+            echo "percobaan $attempt"
+            if ./gradlew assembleDebug --no-daemon --stacktrace \
+              -PbuildNumber=${{ github.run_number }} \
+              -PappVersionName=${{ steps.versi.outputs.name }}; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "gagal setelah tiga percobaan"
+          exit 1
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4

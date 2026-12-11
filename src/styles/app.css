@@ -76,8 +76,85 @@ button {
   width: 100%;
   min-height: 100dvh;
   background: var(--paper);
+  /* Ruang bawah menyisakan tempat untuk dock yang melayang. */
   padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gutter)
-    calc(32px + env(safe-area-inset-bottom, 0px));
+    calc(15px + 56px + 24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Layar ---------- */
+
+.screen {
+  display: none;
+}
+
+.screen.is-active {
+  display: block;
+}
+
+.screen-title {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.screen-note {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.875rem;
+  color: var(--ink-dim);
+}
+
+/* ---------- Dock melayang ---------- */
+
+.dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+  width: min(420px, calc(100% - 40px));
+  height: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  z-index: 30;
+}
+
+.dock-btn {
+  height: 48px;
+  margin: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink-dim);
+}
+
+.dock-btn[aria-current="page"] {
+  color: var(--ink);
+}
+
+.dock-btn:active {
+  background: var(--card-high);
+}
+
+/* Tombol cari: bulatan hijau lebih besar, terangkat sedikit dari dock. */
+.dock-search {
+  width: 56px;
+  height: 56px;
+  justify-self: center;
+  margin: 0;
+  background: var(--accent);
+  color: #0c120d;
+  transform: translateY(-5px);
+}
+
+.dock-search:active {
+  background: var(--accent);
+  filter: brightness(0.94);
 }
 
 /* ---------- Kepala ---------- */
@@ -317,7 +394,7 @@ button {
 .tile-thumb {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
 }
 
 .tile-cap {
@@ -379,7 +456,7 @@ button {
 .rail-thumb {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
 }
 
 .rail-cap {
@@ -410,14 +487,20 @@ button {
 
 .wide {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter) 4px;
   display: flex;
-  flex-direction: column;
   gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wide::-webkit-scrollbar {
+  display: none;
 }
 
 .wide-card {
+  flex: 0 0 168px;
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
@@ -431,10 +514,19 @@ button {
 
 .wide-cap {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 4px 8px 12px;
+  min-width: 0;
+}
+
+.wide-text {
+  display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 10px 12px 0;
   min-width: 0;
+  flex: 1;
 }
 
 .wide-title {
@@ -454,9 +546,7 @@ button {
   text-overflow: ellipsis;
 }
 
-.wide-card .more {
-  margin: 0 6px 6px auto;
-}
+
 
 /* ---------- Quick picks: baris rapat ---------- */
 
@@ -627,10 +717,8 @@ button {
   position: fixed;
   z-index: 40;
   width: min(280px, calc(100vw - 16px));
-  background: rgba(23, 30, 25, 0.66);
-  backdrop-filter: blur(18px) saturate(1.1);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  border: 1px solid var(--hair);
+  background: var(--card-high);
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
   overflow: hidden;
   clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%));

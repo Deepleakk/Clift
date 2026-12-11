@@ -104,7 +104,7 @@ function renderRail() {
   });
 }
 
-// Kartu lebar bertumpuk, semuanya 16:9.
+// Rel kecil, bukan kartu lebar bertumpuk: bagian ini tidak boleh makan tempat.
 function renderAgain() {
   const host = clear($("#again"));
 
@@ -113,8 +113,10 @@ function renderAgain() {
     card.append(thumb(item.tone, "wide-thumb"));
 
     const cap = el("div", "wide-cap");
-    cap.append(el("span", "wide-title", item.title), el("span", "wide-sub", item.uploader));
-    card.append(cap, menuButton(item.id, item.title));
+    const text = el("div", "wide-text");
+    text.append(el("span", "wide-title", item.title), el("span", "wide-sub", item.uploader));
+    cap.append(text, menuButton(item.id, item.title));
+    card.append(cap);
     host.appendChild(card);
   });
 }
@@ -228,13 +230,15 @@ export function openMenu(button) {
   const localX = clamp(cx - left, 0, width);
   const localY = clamp(cy - finalTop, 0, height);
 
+  // Dilebihkan, bukan pas-pasan: kalau baris petunjuk muncul belakangan,
+  // tinggi kartu bertambah dan lingkaran yang pas akan memotong sudutnya.
   const radius = Math.ceil(
     Math.max(
       Math.hypot(localX, localY),
       Math.hypot(localX - width, localY),
       Math.hypot(localX, localY - height),
       Math.hypot(localX - width, localY - height)
-    )
+    ) * 1.5 + 120
   );
 
   menu.style.setProperty("--cx", `${Math.round(localX)}px`);
@@ -254,14 +258,17 @@ export function closeMenu() {
   menu.setAttribute("aria-hidden", "true");
   scrim.classList.remove("is-on");
 
-  if (liftedCard) {
-    liftedCard.classList.remove("is-lifted");
-    liftedCard = null;
-  }
-
   const done = () => {
     scrim.hidden = true;
     menu.removeEventListener("transitionend", done);
+
+    // Kartu baru dilepas dari lapisan atas setelah blur selesai menghilang.
+    // Kalau dilepas lebih awal, dia sempat ikut diburamkan.
+    if (liftedCard) {
+      liftedCard.classList.remove("is-lifted");
+      liftedCard = null;
+    }
+
     if (activeButton) activeButton.focus();
   };
 
@@ -322,8 +329,11 @@ export function wireMenu() {
 
       if (name === "share") {
         const title = activeButton?.dataset.menuTitle ?? "";
+        // Kalau berhasil, Android sendiri yang memunculkan toast "Copied",
+        // jadi panel tidak perlu menampilkan apa-apa. Petunjuk hanya dipakai
+        // saat gagal, supaya pengguna tidak bingung.
         copyText(title).then((ok) => {
-          showHint(ok ? "Copied to clipboard" : "Sharing arrives with playback");
+          if (!ok) showHint("Could not copy this time");
         });
       }
     }
@@ -332,4 +342,14 @@ export function wireMenu() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && $("#menu").classList.contains("is-open")) closeMenu();
   });
+
+  // Menggulir layar di belakang panel berarti pengguna pindah perhatian;
+  // panelnya ditutup. capture dipakai supaya carousel dan rel ikut terdeteksi.
+  document.addEventListener(
+    "scroll",
+    () => {
+      if ($("#menu").classList.contains("is-open")) closeMenu();
+    },
+    { capture: true, passive: true }
+  );
 }

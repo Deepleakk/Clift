@@ -38,11 +38,17 @@ function menuButton(title) {
   return button;
 }
 
-function textBlock(title, uploader, className = "card") {
+function textBlock(title, uploader, className = "card", tail) {
   const meta = el("div", `${className}-meta`);
   const text = el("div", `${className}-text`);
   text.append(el("span", `${className}-title`, title), el("span", `${className}-sub`, uploader));
-  meta.append(text, menuButton(title));
+  meta.append(text);
+
+  // Durasi diletakkan sebelum tombol titik tiga supaya tombolnya rata kanan
+  // di semua bagian.
+  if (tail) meta.appendChild(el("span", `${className}-tail`, tail));
+
+  meta.appendChild(menuButton(title));
   return meta;
 }
 
@@ -69,14 +75,8 @@ function renderCardList(hostId, items, options = {}) {
   items.forEach((item) => {
     const row = el("li", "card");
     const art = thumb(item.tone, options.big ? "thumb-lg" : "thumb-sm");
-    const meta = textBlock(item.title, item.uploader);
-    const parts = [art, meta];
-
-    if (item.durationSec) {
-      parts.push(el("span", "card-tail", fmt(item.durationSec)));
-    }
-
-    row.append(...parts);
+    const tail = item.durationSec ? fmt(item.durationSec) : "";
+    row.append(art, textBlock(item.title, item.uploader, "card", tail));
     list.appendChild(row);
   });
 }
@@ -95,12 +95,30 @@ export function renderHome(now = new Date()) {
 
 /* ---------- Menu titik tiga ---------- */
 
-export function openMenu(title) {
+export function openSheet({ kicker, title, note }) {
   const sheet = $("#menu-sheet");
+  $("#menu-kicker").textContent = kicker;
   $("#menu-title").textContent = title;
+  $("#menu-note").textContent = note;
   sheet.classList.add("is-open");
   sheet.setAttribute("aria-hidden", "false");
   $("#menu-close").focus();
+}
+
+export function openMenu(title) {
+  openSheet({
+    kicker: "Options",
+    title,
+    note: "Full options will be available once playback is ready.",
+  });
+}
+
+export function openProfile() {
+  openSheet({
+    kicker: "Account",
+    title: "Not signed in",
+    note: "Sign-in arrives together with playback. Until then everything here is sample data.",
+  });
 }
 
 export function closeMenu() {
@@ -114,6 +132,10 @@ export function wireMenu() {
     const button = event.target.closest(".more");
     if (button) {
       openMenu(button.dataset.menuTitle);
+      return;
+    }
+    if (event.target.closest("#profile")) {
+      openProfile();
       return;
     }
     if (event.target.closest("#menu-close")) closeMenu();

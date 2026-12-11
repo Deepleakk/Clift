@@ -15,6 +15,8 @@ val keystorePath = System.getenv("KURETUNE_KEYSTORE")
 android {
     namespace = "com.kure.tune"
     compileSdk = 37
+    // Compose 1.13 meminta SDK minor 37.1; AGP 9 mendukung level minor.
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.kure.tune"

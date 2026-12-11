@@ -733,10 +733,9 @@ button {
   transition: backdrop-filter 240ms ease, -webkit-backdrop-filter 240ms ease;
 }
 
-/* Radius diturunkan dan saturate dibuang: blur penuh layar mahal di WebView. */
 .menu-scrim.is-on {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(14px) saturate(1.05);
+  -webkit-backdrop-filter: blur(14px) saturate(1.05);
   pointer-events: auto;
 }
 

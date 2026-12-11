@@ -11,7 +11,7 @@ jobs:
     env:
       # Kunci tanda tangan yang sama di setiap build. Tanpa ini setiap runner
       # membuat kunci debug baru, dan APK baru tidak bisa menimpa yang lama.
-      CLIFT_KEYSTORE: ${{ runner.temp }}/kuretune.p12
+      CLIFT_KEYSTORE: /tmp/kuretune.p12
       CLIFT_STORE_PASSWORD: ${{ secrets.KURETUNE_STORE_PASSWORD }}
       CLIFT_KEY_ALIAS: kuretune
       CLIFT_KEY_PASSWORD: ${{ secrets.KURETUNE_KEY_PASSWORD }}

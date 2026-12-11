@@ -53,6 +53,8 @@ lewat satu tempat supaya mudah dipindah ke Capacitor.
 ## Yang sudah jalan
 
 - Tiga tab: Beranda, Cari, Koleksi
+- Detail album: sampul, judul, tahun, tombol putar semua, daftar lagu
+- Panel lirik di pemutar, LRC tersinkron ke progres (masih lirik contoh)
 - Cari lagu asli dari YouTube Music (judul, artis, album, durasi, cover) lewat `server/proxy.mjs`
 - Kalau API mati, Cari jatuh ke data contoh dengan label "Data Contoh", tidak error
 - Mini player mengambang, sheet pemutar penuh, tutup dengan Escape

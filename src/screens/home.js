@@ -1,6 +1,6 @@
 import { $, clear, setArtClass } from "../dom.js";
 import { MIXES, TRACKS } from "../data/mock.js";
-import { playTrack, update } from "../store.js";
+import { playTrack } from "../store.js";
 import { makeTrackRow } from "../components/track-row.js";
 
 export function renderHome() {
@@ -52,7 +52,10 @@ export function renderHome() {
     sub.textContent = mix.sub;
 
     btn.append(art, title, sub);
-    btn.addEventListener("click", () => update({ detailAlbumId: mix.albumId }));
+    btn.addEventListener("click", () => {
+      const track = TRACKS.find((t) => t.id === mix.trackId) || TRACKS[0];
+      playTrack(track, { queue: TRACKS });
+    });
     mixes.appendChild(btn);
   });
 

@@ -5,8 +5,6 @@ import { renderHome } from "./screens/home.js";
 import { renderSearch } from "./screens/search.js";
 import { renderLibrary } from "./screens/library.js";
 import { renderPlayer, renderQueue, wirePlayer } from "./screens/player.js";
-import { openAlbum, renderAlbum, wireAlbum } from "./screens/album.js";
-import { renderLyrics, toggleLyrics } from "./screens/lyrics.js";
 
 const SEARCH_DEBOUNCE_MS = 350;
 let searchTimer = null;
@@ -100,9 +98,6 @@ function boot() {
   wireSearchControls();
   wireTransport();
   wirePlayer();
-  wireAlbum();
-  $("#lyrics-toggle").addEventListener("click", toggleLyrics);
-  $("#close-detail-btn").addEventListener("click", () => update({ detailAlbumId: null }));
 
   let prev = {
     query: state.searchQuery,
@@ -110,7 +105,6 @@ function boot() {
     lib: state.libTab,
     status: state.liveStatus,
     trackId: state.current.id,
-    albumId: state.detailAlbumId,
   };
 
   // Tiap detik pemutaran mengubah state; daftar lagu tidak boleh ikut dirender
@@ -121,23 +115,7 @@ function boot() {
     }
     if (prev.lib !== state.libTab) renderLibrary();
     if (prev.trackId !== state.current.id) renderQueue();
-
-    // Album dibuka atau ditutup mengikuti satu nilai di state, bukan event DOM,
-    // supaya tombol back dan Escape berperilaku sama.
-    if (prev.albumId !== state.detailAlbumId) {
-      if (state.detailAlbumId) {
-        renderAlbum();
-        openAlbum(state.detailAlbumId);
-      } else {
-        $("#detail-sheet").classList.remove("is-open");
-        $("#detail-sheet").setAttribute("aria-hidden", "true");
-      }
-    }
-
     renderPlayer();
-
-    // Panel lirik ikut progres, tapi cuma saat panelnya terbuka.
-    if (!$("#lyrics-panel").hasAttribute("hidden")) renderLyrics();
 
     prev = {
       query: state.searchQuery,
@@ -145,7 +123,6 @@ function boot() {
       lib: state.libTab,
       status: state.liveStatus,
       trackId: state.current.id,
-      albumId: state.detailAlbumId,
     };
   });
 

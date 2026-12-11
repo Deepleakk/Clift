@@ -1,15 +1,52 @@
 import { $, clear, setArtClass } from "../dom.js";
 import { MIXES, TRACKS } from "../data/mock.js";
-import { playTrack } from "../store.js";
 import { makeTrackRow } from "../components/track-row.js";
 
-export function renderHome() {
-  const recent = clear($("#home-recent"));
+const GREETINGS = [
+  { until: 4, text: "Selamat malam" },
+  { until: 11, text: "Selamat pagi" },
+  { until: 15, text: "Selamat siang" },
+  { until: 19, text: "Selamat sore" },
+  { until: 24, text: "Selamat malam" },
+];
 
-  TRACKS.slice(0, 4).forEach((track) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "recent-item";
+export function greetingFor(hour) {
+  return GREETINGS.find((entry) => hour < entry.until)?.text ?? "Selamat malam";
+}
+
+// Beranda. Satu layar, isi contoh. Belum ada navigasi dan belum ada pemutaran:
+// yang dibangun dulu adalah susunan dan hierarkinya.
+export function renderHome(now = new Date()) {
+  $("#home-heading").textContent = greetingFor(now.getHours());
+
+  // Satu kartu besar sebagai titik fokus, bukan deretan kartu yang sama rata.
+  const hero = clear($("#home-hero"));
+  const latest = TRACKS[0];
+
+  const heroArt = document.createElement("span");
+  heroArt.className = "art hero-art";
+  heroArt.setAttribute("aria-hidden", "true");
+  setArtClass(heroArt, latest.art);
+
+  const heroMeta = document.createElement("span");
+  heroMeta.className = "hero-meta";
+  const heroLabel = document.createElement("span");
+  heroLabel.className = "hero-label";
+  heroLabel.textContent = "Lanjutkan mendengarkan";
+  const heroTitle = document.createElement("span");
+  heroTitle.className = "hero-title";
+  heroTitle.textContent = latest.title;
+  const heroSub = document.createElement("span");
+  heroSub.className = "track-artist";
+  heroSub.textContent = `${latest.artist} • ${latest.album}`;
+  heroMeta.append(heroLabel, heroTitle, heroSub);
+
+  hero.append(heroArt, heroMeta);
+
+  const recent = clear($("#home-recent"));
+  TRACKS.slice(1, 5).forEach((track) => {
+    const item = document.createElement("div");
+    item.className = "recent-item";
 
     const art = document.createElement("span");
     art.className = "art";
@@ -26,17 +63,14 @@ export function renderHome() {
     artist.textContent = track.artist;
     meta.append(name, artist);
 
-    btn.append(art, meta);
-    btn.addEventListener("click", () => playTrack(track, { queue: TRACKS }));
-    recent.appendChild(btn);
+    item.append(art, meta);
+    recent.appendChild(item);
   });
 
   const mixes = clear($("#home-mixes"));
-
   MIXES.forEach((mix) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "mix-card";
+    const card = document.createElement("div");
+    card.className = "mix-card";
 
     const art = document.createElement("span");
     art.className = "art";
@@ -51,14 +85,10 @@ export function renderHome() {
     sub.className = "mix-sub";
     sub.textContent = mix.sub;
 
-    btn.append(art, title, sub);
-    btn.addEventListener("click", () => {
-      const track = TRACKS.find((t) => t.id === mix.trackId) || TRACKS[0];
-      playTrack(track, { queue: TRACKS });
-    });
-    mixes.appendChild(btn);
+    card.append(art, title, sub);
+    mixes.appendChild(card);
   });
 
   const quick = clear($("#home-quick"));
-  TRACKS.forEach((track) => quick.appendChild(makeTrackRow(track, { queue: TRACKS })));
+  TRACKS.forEach((track) => quick.appendChild(makeTrackRow(track)));
 }

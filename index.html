@@ -19,6 +19,10 @@
         </div>
 
         <div class="section-block">
+          <div class="hero-card" id="home-hero"></div>
+        </div>
+
+        <div class="section-block">
           <h2 class="section-title">Baru diputar</h2>
           <div class="recent-grid" id="home-recent"></div>
         </div>
@@ -34,148 +38,8 @@
         </div>
       </section>
 
-      <!-- SEARCH -->
-      <section class="screen" id="screen-search" aria-labelledby="search-heading">
-        <div class="screen-header">
-          <h1 class="h1-display" id="search-heading">Cari</h1>
-          <span class="demo-tag" id="search-source-tag">Data Contoh</span>
-        </div>
-
-        <div class="search-field-wrap">
-          <label class="sr-only" for="search-input">Cari lagu, album, atau artis</label>
-          <div class="search-box">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input id="search-input" type="search" placeholder="Ketik judul lagu atau artis..." autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="chip-row" role="group" aria-label="Filter genre" id="genre-chips">
-          <button type="button" class="chip" data-genre="Semua" aria-pressed="true">Semua</button>
-          <button type="button" class="chip" data-genre="Lo-Fi" aria-pressed="false">Lo-Fi</button>
-          <button type="button" class="chip" data-genre="Indie" aria-pressed="false">Indie</button>
-          <button type="button" class="chip" data-genre="Jazz" aria-pressed="false">Jazz</button>
-          <button type="button" class="chip" data-genre="Elektronik" aria-pressed="false">Elektronik</button>
-        </div>
-
-        <div id="search-results"></div>
-      </section>
-
-      <!-- LIBRARY -->
-      <section class="screen" id="screen-library" aria-labelledby="library-heading">
-        <div class="screen-header">
-          <h1 class="h1-display" id="library-heading">Koleksi</h1>
-          <span class="demo-tag">Data Contoh</span>
-        </div>
-
-        <div class="lib-tabs" role="group" aria-label="Kategori koleksi" id="lib-tabs">
-          <button type="button" class="chip" data-lib="playlist" aria-pressed="true">Playlist</button>
-          <button type="button" class="chip" data-lib="liked" aria-pressed="false">Disukai</button>
-          <button type="button" class="chip" data-lib="artists" aria-pressed="false">Artis</button>
-        </div>
-
-        <div id="library-content"></div>
-      </section>
     </main>
 
-    <!-- MINI PLAYER -->
-    <div class="mini-player" role="region" aria-label="Pemutar mini">
-      <div class="mini-progress-line" aria-hidden="true">
-        <div class="mini-progress-fill" id="mini-progress-fill"></div>
-      </div>
-      <button type="button" class="mini-open-btn" id="open-player-btn" aria-label="Buka layar pemutar penuh">
-        <span class="art art-1" id="mini-art" aria-hidden="true"></span>
-        <span class="track-meta">
-          <span class="track-name" id="mini-title">Hujan di Stasiun</span>
-          <span class="track-artist" id="mini-artist">Kamar Senja</span>
-        </span>
-      </button>
-      <button type="button" class="icon-btn" id="mini-play-btn" aria-label="Putar atau jeda">
-        <svg id="mini-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <polygon points="6,4 20,12 6,20"></polygon>
-        </svg>
-      </button>
-    </div>
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="bottom-nav" aria-label="Navigasi utama">
-      <button type="button" class="nav-btn" data-target="home" aria-current="page">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>
-        </svg>
-        <span>Beranda</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="search">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
-        </svg>
-        <span>Cari</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="library">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-        <span>Koleksi</span>
-      </button>
-    </nav>
-
-    <!-- NOW PLAYING FULL SHEET -->
-    <section class="player-sheet" id="player-sheet" role="dialog" aria-modal="true" aria-labelledby="full-title" aria-hidden="true">
-      <div class="sheet-topbar">
-        <button type="button" class="icon-btn" id="close-player-btn" aria-label="Tutup pemutar penuh">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </button>
-        <span class="sheet-label">Sedang Diputar</span>
-        <span style="width:44px" aria-hidden="true"></span>
-      </div>
-
-      <div class="art full-art art-1" id="full-art" aria-hidden="true"></div>
-
-      <div class="full-meta">
-        <h2 class="full-title" id="full-title">Hujan di Stasiun</h2>
-        <p class="full-artist" id="full-artist">Kamar Senja</p>
-      </div>
-
-      <div class="scrubber-wrap">
-        <label class="sr-only" for="progress-range">Posisi lagu</label>
-        <input id="progress-range" class="scrubber" type="range" min="0" max="214" value="81" />
-        <div class="time-row">
-          <span id="time-elapsed">1:21</span>
-          <span id="time-total">3:34</span>
-        </div>
-      </div>
-
-      <div class="transport">
-        <button type="button" class="icon-btn" id="prev-btn" aria-label="Lagu sebelumnya">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="4" y="5" width="3" height="14"></rect>
-            <polygon points="20,5 9,12 20,19"></polygon>
-          </svg>
-        </button>
-        <button type="button" class="btn-play-main" id="full-play-btn" aria-label="Putar atau jeda">
-          <svg id="full-play-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="6,4 20,12 6,20"></polygon>
-          </svg>
-        </button>
-        <button type="button" class="icon-btn" id="next-btn" aria-label="Lagu berikutnya">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="4,5 15,12 4,19"></polygon>
-            <rect x="17" y="5" width="3" height="14"></rect>
-          </svg>
-        </button>
-      </div>
-
-      <div class="queue-box">
-        <h2>Antrean Berikutnya</h2>
-        <div class="track-list" id="queue-list"></div>
-      </div>
-    </section>
   </div>
 
   <script type="module" src="./src/main.js"></script>

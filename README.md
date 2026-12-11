@@ -52,16 +52,14 @@ lewat satu tempat supaya mudah dipindah ke Capacitor.
 
 ## Yang sudah jalan
 
-- Tiga tab: Beranda, Cari, Koleksi
-- Detail album: sampul, judul, tahun, tombol putar semua, daftar lagu
-- Panel lirik di pemutar, LRC tersinkron ke progres (masih lirik contoh)
-- Cari lagu asli dari YouTube Music (judul, artis, album, durasi, cover) lewat `server/proxy.mjs`
-- Kalau API mati, Cari jatuh ke data contoh dengan label "Data Contoh", tidak error
-- Mini player mengambang, sheet pemutar penuh, tutup dengan Escape
-- Play/pause, next/prev, scrubber, progres berjalan
-- Pencarian menyaring judul, artis, album, dan genre, plus chip genre
-- Empty state pencarian dengan tombol reset
-- Responsif 320-768 px tanpa overflow horizontal, aman notch
+- Satu layar: **Beranda**, tanpa dock navigasi dan tanpa pemutar
+- Kartu fokus "Lanjutkan mendengarkan", rak "Baru diputar", rak "Dibuat untukmu",
+  dan daftar "Pilihan cepat"
+- Semua isinya masih data contoh; belum ada tombol, jadi tidak ada kontrol yang diam
+- Sapaan berubah menurut jam (pagi, siang, sore, malam)
+
+Layar Cari, Koleksi, detail album, lirik, dan pemutar sudah pernah dibuat, lalu dibatalkan
+karena Beranda belum selesai. Kodenya masih ada di riwayat git kalau nanti dibutuhkan lagi.
 
 ## Yang belum
 

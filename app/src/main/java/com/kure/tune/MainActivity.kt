@@ -24,9 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kure.tune.R
 
 // Palet dan ukuran diambil dari docs/UI-SPEC.md.
 private val Paper = Color(0xFF0E1411)
@@ -34,6 +37,11 @@ private val Card = Color(0xFF171E19)
 private val Ink = Color(0xFFF1EEE7)
 private val InkDim = Color(0xFF9DAA9F)
 private val Accent = Color(0xFFA8C686)
+
+// Dua huruf yang sama dengan versi web, sekarang dalam bentuk TTF karena
+// Compose tidak membaca woff2.
+private val Bricolage = FontFamily(Font(R.font.bricolagegrotesque))
+private val Jakarta = FontFamily(Font(R.font.plusjakartasans))
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +64,13 @@ private fun HomeScreen() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Good evening, user", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Good evening, user",
+                color = Ink,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = Bricolage,
+            )
             Spacer(
                 modifier = Modifier
                     .size(44.dp)
@@ -67,7 +81,7 @@ private fun HomeScreen() {
 
         Spacer(Modifier.height(16.dp))
 
-        Text("Made for you", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text("Made for you", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, fontFamily = Bricolage)
 
         Spacer(Modifier.height(12.dp))
 
@@ -89,8 +103,8 @@ private fun HomeScreen() {
                     )
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        Text("Sample playlist $index", color = Ink, fontSize = 16.sp)
-                        Text("Sample uploader", color = InkDim, fontSize = 12.sp)
+                        Text("Sample playlist $index", color = Ink, fontSize = 16.sp, fontFamily = Bricolage)
+                        Text("Sample uploader", color = InkDim, fontSize = 12.sp, fontFamily = Jakarta)
                     }
                 }
             }

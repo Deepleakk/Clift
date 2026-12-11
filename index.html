@@ -13,13 +13,13 @@
     <main>
       <header class="masthead">
         <h1 class="lede" id="greeting">Good afternoon, user</h1>
-        <button type="button" class="avatar" id="profile" aria-label="Profile menu">
+        <button type="button" class="avatar" id="profile" aria-label="Account">
           <span aria-hidden="true">U</span>
         </button>
       </header>
 
-      <nav class="suggestions" aria-label="Suggested genres">
-        <ul class="chips" id="suggestions"></ul>
+      <nav class="tags" aria-label="Trending now">
+        <ul class="tag-row" id="suggestions"></ul>
       </nav>
 
       <section class="block" aria-labelledby="h-made">
@@ -29,42 +29,66 @@
 
       <section class="block" aria-labelledby="h-continue">
         <h2 class="section-label" id="h-continue">Continue listening</h2>
-        <ul class="cards" id="continue"></ul>
+        <ul class="stack" id="continue"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-recent">
         <h2 class="section-label" id="h-recent">Recently played</h2>
-        <ul class="cards" id="recent"></ul>
+        <ul class="mosaic" id="recent"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-forgotten">
         <h2 class="section-label" id="h-forgotten">Forgotten playlists</h2>
-        <ul class="cards" id="forgotten"></ul>
+        <ul class="rail" id="forgotten"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-again">
         <h2 class="section-label" id="h-again">Listen again</h2>
-        <ul class="cards" id="again"></ul>
+        <ul class="split" id="again"></ul>
       </section>
 
       <section class="block" aria-labelledby="h-quick">
         <h2 class="section-label" id="h-quick">Quick picks</h2>
-        <ul class="cards" id="quick"></ul>
+        <ul class="rows" id="quick"></ul>
       </section>
 
       <p class="colophon">Sample data · not connected to YouTube yet</p>
     </main>
-
-    <!-- Lembar menu titik tiga -->
-    <section class="sheet" id="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-hidden="true">
-      <div class="sheet-panel">
-        <p class="sheet-kicker" id="menu-kicker">Options</p>
-        <h2 class="sheet-title" id="menu-title">Item</h2>
-        <p class="sheet-note" id="menu-note">Full options will be available once playback is ready.</p>
-        <button type="button" class="sheet-close" id="menu-close">Close</button>
-      </div>
-    </section>
   </div>
+
+  <!-- Kartu menu titik tiga -->
+  <div class="menu-scrim" id="menu-scrim" hidden></div>
+  <section class="menu" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" aria-hidden="true">
+    <p class="menu-kicker" id="menu-kicker">Options</p>
+    <h2 class="menu-title" id="menu-title">Item</h2>
+
+    <ul class="menu-actions" id="menu-actions">
+      <li><button type="button" class="action" data-action="playlist" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 6h10M4 12h10M4 18h6"></path><path d="M18 10v8M15 15h6"></path>
+        </svg>
+        <span>Add to playlist</span><span class="soon">Soon</span>
+      </button></li>
+      <li><button type="button" class="action" data-action="download" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 4v10"></path><path d="M8 10l4 4 4-4"></path><path d="M5 19h14"></path>
+        </svg>
+        <span>Download</span><span class="soon">Soon</span>
+      </button></li>
+      <li><button type="button" class="action" data-action="like" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 5c2-2.5 6-1.5 6 2 0 3.5-6 7.5-6 7.5S6 10.5 6 7c0-3.5 4-4.5 6-2z"></path>
+        </svg>
+        <span>Like</span>
+      </button></li>
+      <li><button type="button" class="action" data-action="dislike" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 19c-2 2.5-6 1.5-6-2 0-3.5 6-7.5 6-7.5s6 4 6 7.5c0 3.5-4 4.5-6 2z"></path>
+        </svg>
+        <span>Dislike</span>
+      </button></li>
+    </ul>
+  </section>
 
   <script type="module" src="./src/main.js"></script>
 </body>

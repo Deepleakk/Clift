@@ -26,11 +26,13 @@ function thumb(tone, className) {
   return node;
 }
 
-function menuButton(title) {
+function menuButton(id, title) {
   const button = el("button", "more");
   button.type = "button";
+  button.dataset.menuId = id;
   button.dataset.menuTitle = title;
   button.setAttribute("aria-label", `Options for ${title}`);
+  button.setAttribute("aria-haspopup", "dialog");
   button.innerHTML =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
     '<circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle>' +
@@ -38,25 +40,9 @@ function menuButton(title) {
   return button;
 }
 
-function textBlock(title, uploader, className = "card", tail) {
-  const meta = el("div", `${className}-meta`);
-  const text = el("div", `${className}-text`);
-  text.append(el("span", `${className}-title`, title), el("span", `${className}-sub`, uploader));
-  meta.append(text);
-
-  // Durasi diletakkan sebelum tombol titik tiga supaya tombolnya rata kanan
-  // di semua bagian.
-  if (tail) meta.appendChild(el("span", `${className}-tail`, tail));
-
-  meta.appendChild(menuButton(title));
-  return meta;
-}
-
-function renderSuggestions() {
+function renderTags() {
   const list = clear($("#suggestions"));
-  SUGGESTIONS.forEach((tag) => {
-    list.appendChild(el("li", "chip", `#${tag}`));
-  });
+  SUGGESTIONS.forEach((tag) => list.appendChild(el("li", "tag", `#${tag}`)));
 }
 
 function renderFeatured() {
@@ -64,19 +50,101 @@ function renderFeatured() {
 
   FEATURED.slice(0, 5).forEach((item) => {
     const card = el("article", "feature-card");
-    card.append(thumb(item.tone, "feature-thumb"), textBlock(item.title, item.uploader, "feature"));
+    const body = el("div", "feature-body");
+    const text = el("div", "feature-text");
+    text.append(el("span", "feature-title", item.title), el("span", "feature-sub", item.uploader));
+    body.append(text, menuButton(item.id, item.title));
+
+    card.append(thumb(item.tone, "feature-thumb"), body);
     host.appendChild(card);
   });
 }
 
-function renderCardList(hostId, items, options = {}) {
-  const list = clear($(`#${hostId}`));
+// Baris bertingkat: kartu kedua dan ketiga sengaja menjorok, supaya susunannya
+// tidak rata seperti daftar biasa.
+function renderContinue() {
+  const list = clear($("#continue"));
 
-  items.forEach((item) => {
-    const row = el("li", "card");
-    const art = thumb(item.tone, options.big ? "thumb-lg" : "thumb-sm");
-    const tail = item.durationSec ? fmt(item.durationSec) : "";
-    row.append(art, textBlock(item.title, item.uploader, "card", tail));
+  CONTINUE.forEach((item, index) => {
+    const card = el("li", "stack-card");
+    card.style.setProperty("--step", String(index));
+
+    const text = el("div", "stack-text");
+    text.append(el("span", "stack-title", item.title), el("span", "stack-sub", item.uploader));
+
+    card.append(thumb(item.tone, "stack-thumb"), text, menuButton(item.id, item.title));
+    list.appendChild(card);
+  });
+}
+
+// Mosaik: satu kotak besar 1:1 di kiri, dua kotak kecil bertumpuk di kanan.
+function renderRecent() {
+  const host = clear($("#recent"));
+  const [first, ...rest] = RECENTLY_PLAYED;
+
+  if (first) {
+    const big = el("li", "mosaic-item mosaic-lead");
+    big.append(thumb(first.tone, "mosaic-thumb"));
+    const cap = el("div", "mosaic-cap");
+    cap.append(el("span", "mosaic-title", first.title), el("span", "mosaic-sub", first.uploader));
+    big.append(cap, menuButton(first.id, first.title));
+    host.appendChild(big);
+  }
+
+  rest.forEach((item) => {
+    const cell = el("li", "mosaic-item");
+    cell.append(thumb(item.tone, "mosaic-thumb"));
+    const cap = el("div", "mosaic-cap");
+    cap.append(el("span", "mosaic-title", item.title), el("span", "mosaic-sub", item.uploader));
+    cell.append(cap, menuButton(item.id, item.title));
+    host.appendChild(cell);
+  });
+}
+
+function renderRail() {
+  const host = clear($("#forgotten"));
+
+  FORGOTTEN.forEach((item) => {
+    const cell = el("li", "rail-item");
+    cell.append(thumb(item.tone, "rail-thumb"));
+
+    const cap = el("div", "rail-cap");
+    cap.append(el("span", "rail-title", item.title), el("span", "rail-sub", item.uploader));
+    cell.append(cap, menuButton(item.id, item.title));
+    host.appendChild(cell);
+  });
+}
+
+// Dua kartu tidak sama besar: satu lebar mendatar, satu kotak.
+function renderAgain() {
+  const host = clear($("#again"));
+
+  LISTEN_AGAIN.forEach((item, index) => {
+    const card = el("li", index === 0 ? "split-item split-wide" : "split-item split-square");
+    card.append(thumb(item.tone, "split-thumb"));
+
+    const cap = el("div", "split-cap");
+    cap.append(el("span", "split-title", item.title), el("span", "split-sub", item.uploader));
+    card.append(cap, menuButton(item.id, item.title));
+    host.appendChild(card);
+  });
+}
+
+function renderQuick() {
+  const list = clear($("#quick"));
+
+  QUICK_PICKS.forEach((item) => {
+    const row = el("li", "row");
+
+    const text = el("div", "row-text");
+    text.append(el("span", "row-title", item.title), el("span", "row-sub", item.uploader));
+
+    row.append(
+      thumb(item.tone, "row-thumb"),
+      text,
+      el("span", "row-tail", fmt(item.durationSec)),
+      menuButton(item.id, item.title)
+    );
     list.appendChild(row);
   });
 }
@@ -84,64 +152,133 @@ function renderCardList(hostId, items, options = {}) {
 export function renderHome(now = new Date()) {
   $("#greeting").textContent = `${greetingFor(now.getHours())}, user`;
 
-  renderSuggestions();
+  renderTags();
   renderFeatured();
-  renderCardList("continue", CONTINUE);
-  renderCardList("recent", RECENTLY_PLAYED);
-  renderCardList("forgotten", FORGOTTEN);
-  renderCardList("again", LISTEN_AGAIN, { big: true });
-  renderCardList("quick", QUICK_PICKS);
+  renderContinue();
+  renderRecent();
+  renderRail();
+  renderAgain();
+  renderQuick();
 }
 
-/* ---------- Menu titik tiga ---------- */
+/* ---------- Kartu menu dengan sapuan lingkaran ---------- */
 
-export function openSheet({ kicker, title, note }) {
-  const sheet = $("#menu-sheet");
-  $("#menu-kicker").textContent = kicker;
-  $("#menu-title").textContent = title;
-  $("#menu-note").textContent = note;
-  sheet.classList.add("is-open");
-  sheet.setAttribute("aria-hidden", "false");
-  $("#menu-close").focus();
-}
+const reactions = new Map();
+let activeMenuId = null;
+let activeButton = null;
 
-export function openMenu(title) {
-  openSheet({
-    kicker: "Options",
-    title,
-    note: "Full options will be available once playback is ready.",
+function setPressed(action) {
+  const liked = reactions.get(activeMenuId) ?? "";
+  document.querySelectorAll("#menu-actions .action").forEach((button) => {
+    const name = button.dataset.action;
+    if (name === "like" || name === "dislike") {
+      button.setAttribute("aria-pressed", String(liked === name));
+    }
   });
+  void action;
 }
 
-export function openProfile() {
-  openSheet({
-    kicker: "Account",
-    title: "Not signed in",
-    note: "Sign-in arrives together with playback. Until then everything here is sample data.",
-  });
+export function openMenu(button) {
+  const menu = $("#menu");
+  const scrim = $("#menu-scrim");
+
+  activeButton = button;
+  activeMenuId = button.dataset.menuId;
+  $("#menu-title").textContent = button.dataset.menuTitle;
+
+  // Titik pusat lingkaran: tengah tombol titik tiga.
+  const rect = button.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  scrim.hidden = false;
+  menu.setAttribute("aria-hidden", "false");
+
+  // Ukur dulu tanpa animasi supaya kartu bisa diletakkan tanpa keluar layar.
+  menu.classList.add("is-measuring");
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  menu.classList.remove("is-measuring");
+
+  const margin = 8;
+  const left = Math.min(Math.max(margin, cx - width / 2), window.innerWidth - width - margin);
+  const openUp = cy > window.innerHeight / 2;
+  const top = openUp ? Math.max(margin, rect.top - height - margin) : rect.bottom + margin;
+
+  const finalTop = Math.min(top, window.innerHeight - height - margin);
+  menu.style.left = `${left}px`;
+  menu.style.top = `${finalTop}px`;
+
+  // Radius harus sampai sudut kartu terjauh, kalau tidak sudutnya terpotong.
+  // clip-path dihitung relatif terhadap kotak elemennya sendiri, bukan
+  // terhadap layar. Jadi titik pusatnya harus dikurangi posisi kartu dulu.
+  // Kalau tombolnya sedang di luar layar (misalnya di dalam carousel yang
+  // tergeser), titik pusatnya dijepit ke tepi kartu supaya animasinya tetap
+  // masuk akal dan radiusnya tidak membengkak.
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const localX = clamp(cx - left, 0, width);
+  const localY = clamp(cy - finalTop, 0, height);
+
+  const radius = Math.ceil(
+    Math.max(
+      Math.hypot(localX, localY),
+      Math.hypot(localX - width, localY),
+      Math.hypot(localX, localY - height),
+      Math.hypot(localX - width, localY - height)
+    )
+  );
+
+  menu.style.setProperty("--cx", `${Math.round(localX)}px`);
+  menu.style.setProperty("--cy", `${Math.round(localY)}px`);
+  menu.style.setProperty("--r", `${radius}px`);
+
+  setPressed();
+  requestAnimationFrame(() => menu.classList.add("is-open"));
+  $("#menu-actions .action[data-action='like']").focus();
 }
 
 export function closeMenu() {
-  const sheet = $("#menu-sheet");
-  sheet.classList.remove("is-open");
-  sheet.setAttribute("aria-hidden", "true");
+  const menu = $("#menu");
+  const scrim = $("#menu-scrim");
+
+  menu.classList.remove("is-open");
+  menu.setAttribute("aria-hidden", "true");
+
+  const done = () => {
+    scrim.hidden = true;
+    menu.removeEventListener("transitionend", done);
+    if (activeButton) activeButton.focus();
+  };
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) done();
+  else menu.addEventListener("transitionend", done, { once: true });
 }
 
 export function wireMenu() {
   document.addEventListener("click", (event) => {
-    const button = event.target.closest(".more");
-    if (button) {
-      openMenu(button.dataset.menuTitle);
+    const more = event.target.closest(".more");
+    if (more) {
+      openMenu(more);
       return;
     }
-    if (event.target.closest("#profile")) {
-      openProfile();
+
+    if (event.target.closest("#menu-scrim")) {
+      closeMenu();
       return;
     }
-    if (event.target.closest("#menu-close")) closeMenu();
+
+    const action = event.target.closest("#menu-actions .action");
+    if (action && !action.disabled) {
+      const name = action.dataset.action;
+      if (name === "like" || name === "dislike") {
+        const current = reactions.get(activeMenuId);
+        reactions.set(activeMenuId, current === name ? "" : name);
+        setPressed();
+      }
+    }
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && $("#menu-sheet").classList.contains("is-open")) closeMenu();
+    if (event.key === "Escape" && $("#menu").classList.contains("is-open")) closeMenu();
   });
 }

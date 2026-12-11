@@ -1,7 +1,8 @@
 /* Beranda Kurētune.
-   Dua huruf saja: Bricolage Grotesque untuk judul dan nama item, Plus Jakarta
-   Sans untuk keterangan, nama pengunggah, dan durasi. Tata letaknya sengaja
-   tidak rata: ada baris bertingkat, mosaik, dan pasangan kartu tak sama besar. */
+   Dua huruf: Bricolage Grotesque untuk judul dan nama item, Plus Jakarta Sans
+   untuk keterangan. Ragam bentuk dipisah per bagian, bukan di dalam bagian:
+   4:3 untuk sorotan, baris untuk lanjutan, 1:1 untuk grid dan rel, 16:9 untuk
+   kartu lebar. */
 
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -25,6 +26,7 @@
   --card: #171e19;
   --card-high: #1e2820;
   --rule: #28332b;
+  --hair: rgba(241, 238, 231, 0.14);
   --ink: #f1eee7;
   --ink-dim: #9daa9f;
   --accent: #a8c686;
@@ -147,7 +149,6 @@ button {
   background: var(--card);
   border: 1px solid var(--rule);
   color: var(--ink-dim);
-  font-family: var(--ui);
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
@@ -179,7 +180,7 @@ button {
   flex-shrink: 0;
 }
 
-/* ---------- Carousel sorotan (4:3) ---------- */
+/* ---------- Made for you: 4:3, digeser ---------- */
 
 .carousel {
   display: flex;
@@ -236,7 +237,6 @@ button {
 }
 
 .feature-sub {
-  font-family: var(--ui);
   font-size: 0.75rem;
   color: var(--ink-dim);
   white-space: nowrap;
@@ -244,7 +244,7 @@ button {
   text-overflow: ellipsis;
 }
 
-/* ---------- Baris bertingkat ---------- */
+/* ---------- Continue listening: baris rata ---------- */
 
 .stack {
   list-style: none;
@@ -262,9 +262,6 @@ button {
   padding: 8px 8px 8px 12px;
   background: var(--card);
   border-radius: var(--radius);
-  /* Tiap baris menjorok 16 px dari baris sebelumnya. */
-  margin-left: calc(var(--step) * 16px);
-  width: calc(100% - var(--step) * 16px);
 }
 
 .stack-thumb {
@@ -291,7 +288,6 @@ button {
 }
 
 .stack-sub {
-  font-family: var(--ui);
   font-size: 0.75rem;
   color: var(--ink-dim);
   white-space: nowrap;
@@ -299,20 +295,18 @@ button {
   text-overflow: ellipsis;
 }
 
-/* ---------- Mosaik (1:1) ---------- */
+/* ---------- Recently played: grid 1:1 ---------- */
 
-.mosaic {
+.tiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  grid-auto-rows: auto;
-  gap: 8px;
-  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.mosaic-item {
+.tile {
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
@@ -320,34 +314,21 @@ button {
   flex-direction: column;
 }
 
-.mosaic-lead {
-  grid-row: span 2;
-}
-
-.mosaic-thumb {
+.tile-thumb {
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
 }
 
-.mosaic-lead .mosaic-thumb {
-  aspect-ratio: 1 / 1;
-  flex: none;
-}
-
-.mosaic-lead .mosaic-cap {
-  flex: 1;
-}
-
-.mosaic-cap {
+.tile-cap {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 10px 12px 12px;
+  padding: 10px 12px 0;
   min-width: 0;
 }
 
-.mosaic-title {
+.tile-title {
   font-family: var(--display);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -357,7 +338,7 @@ button {
   text-overflow: ellipsis;
 }
 
-.mosaic-sub {
+.tile-sub {
   font-size: 0.6875rem;
   color: var(--ink-dim);
   white-space: nowrap;
@@ -365,11 +346,12 @@ button {
   text-overflow: ellipsis;
 }
 
-.mosaic-item .more {
-  margin: 0 6px 8px auto;
+.tile .more,
+.rail-item .more {
+  margin: 0 4px 4px auto;
 }
 
-/* ---------- Rail kecil (1:1) ---------- */
+/* ---------- Forgotten playlists: rel 1:1 ---------- */
 
 .rail {
   list-style: none;
@@ -390,6 +372,8 @@ button {
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .rail-thumb {
@@ -399,7 +383,7 @@ button {
 }
 
 .rail-cap {
-  padding: 8px 10px 10px;
+  padding: 8px 10px 0;
   min-width: 0;
 }
 
@@ -422,72 +406,59 @@ button {
   text-overflow: ellipsis;
 }
 
-.rail-item .more {
-  margin: 0 4px 4px auto;
-}
+/* ---------- Listen again: kartu lebar 16:9 ---------- */
 
-/* ---------- Pasangan tak sama besar ---------- */
-
-.split {
+.wide {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: 1.7fr 1fr;
-  gap: 8px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.split-item {
+.wide-card {
   background: var(--card);
   border-radius: var(--radius);
   overflow: hidden;
 }
 
-.split-thumb {
+.wide-thumb {
   display: block;
   width: 100%;
+  aspect-ratio: 16 / 9;
 }
 
-.split-wide .split-thumb {
-  aspect-ratio: 16 / 10;
-}
-
-.split-square .split-thumb {
-  /* Sengaja lebih pendek dari pasangannya, supaya tinggi kartu tidak sama. */
-  aspect-ratio: 1 / 1;
-}
-
-.split-cap {
+.wide-cap {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 10px 12px 12px;
+  padding: 10px 12px 0;
   min-width: 0;
 }
 
-.split-title {
+.wide-title {
   font-family: var(--display);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.split-sub {
-  font-size: 0.6875rem;
+.wide-sub {
+  font-size: 0.75rem;
   color: var(--ink-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.split-item .more {
-  margin: 0 6px 8px auto;
+.wide-card .more {
+  margin: 0 6px 6px auto;
 }
 
-/* ---------- Daftar baris ---------- */
+/* ---------- Quick picks: baris rapat ---------- */
 
 .rows {
   list-style: none;
@@ -531,7 +502,6 @@ button {
 }
 
 .row-sub {
-  font-family: var(--ui);
   font-size: 0.75rem;
   color: var(--ink-dim);
   white-space: nowrap;
@@ -584,69 +554,137 @@ button {
 
 .colophon {
   margin: 28px 0 0;
-  font-family: var(--ui);
   font-size: 0.75rem;
   color: var(--ink-dim);
 }
 
-/* ---------- Kartu menu: sapuan lingkaran ---------- */
+/* ---------- Kerangka muat ----------
+   Struktur dan ukuran tetap sama dengan isi asli; yang diganti hanya
+   tampilannya: teks ditutup blok, gambar jadi bidang rata. Karena elemennya
+   identik, tidak ada pergeseran tata letak saat data datang. */
+
+.is-skeleton .thumb,
+.is-skeleton .art {
+  background: var(--card-high);
+}
+
+.is-skeleton .feature-title,
+.is-skeleton .feature-sub,
+.is-skeleton .stack-title,
+.is-skeleton .stack-sub,
+.is-skeleton .tile-title,
+.is-skeleton .tile-sub,
+.is-skeleton .rail-title,
+.is-skeleton .rail-sub,
+.is-skeleton .wide-title,
+.is-skeleton .wide-sub,
+.is-skeleton .row-title,
+.is-skeleton .row-sub,
+.is-skeleton .row-tail {
+  color: transparent;
+  background: var(--card-high);
+  border-radius: 5px;
+  animation: sk-pulse 1.4s ease-in-out infinite;
+}
+
+.is-skeleton .more svg {
+  opacity: 0.25;
+}
+
+@keyframes sk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---------- Menu: lembar kaca ---------- */
 
 .menu-scrim {
   position: fixed;
   inset: 0;
   z-index: 35;
-  background: rgba(6, 10, 8, 0.5);
+  background: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition: backdrop-filter 260ms ease, -webkit-backdrop-filter 260ms ease;
+}
+
+.menu-scrim.is-on {
+  backdrop-filter: blur(14px) saturate(1.05);
+  -webkit-backdrop-filter: blur(14px) saturate(1.05);
 }
 
 .menu-scrim[hidden] {
   display: none;
 }
 
+/* Kartu yang titik tiganya ditekan naik di atas lapisan blur. */
+.is-lifted {
+  position: relative;
+  z-index: 36;
+}
+
 .menu {
   position: fixed;
   z-index: 40;
-  width: min(272px, calc(100vw - 16px));
-  background: var(--card-high);
-  border: 1px solid var(--rule);
+  width: min(280px, calc(100vw - 16px));
+  background: rgba(23, 30, 25, 0.66);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  border: 1px solid var(--hair);
   border-radius: var(--radius);
-  padding: 14px;
-  /* Lingkaran tumbuh dari titik tombol titik tiga. */
+  overflow: hidden;
   clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%));
   transition: clip-path 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Panel menerima fokus supaya pembaca layar masuk ke dialog, tapi cincinnya
+   tidak digambar; cincin tetap muncul pada tombol di dalamnya. */
+.menu:focus {
+  outline: none;
 }
 
 .menu.is-open {
   clip-path: circle(var(--r, 320px) at var(--cx, 50%) var(--cy, 50%));
 }
 
-.menu-kicker {
-  margin: 0 0 2px;
-  font-family: var(--ui);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+/* Tiga tombol ikon, tanpa label, dipisah garis rambut. */
+.menu-quick {
+  display: flex;
+  border-bottom: 1px solid var(--hair);
+}
+
+.quick-btn {
+  flex: 1;
+  min-height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.quick-btn + .quick-btn {
+  border-left: 1px solid var(--hair);
+}
+
+.quick-btn:active {
+  background: rgba(241, 238, 231, 0.06);
+}
+
+.quick-btn[aria-pressed="true"] {
   color: var(--accent);
 }
 
-.menu-title {
-  margin: 0 0 12px;
-  font-family: var(--display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.quick-btn[aria-pressed="true"] svg {
+  fill: currentColor;
 }
 
-.menu-actions {
+.menu-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+}
+
+.menu-list li + li {
+  border-top: 1px solid var(--hair);
 }
 
 .action {
@@ -654,18 +692,16 @@ button {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 8px;
-  border-radius: 10px;
-  font-family: var(--ui);
+  min-height: 46px;
+  padding: 0 14px;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink);
   text-align: left;
 }
 
-.action:hover:not(:disabled) {
-  background: var(--card);
+.action:active:not(:disabled) {
+  background: rgba(241, 238, 231, 0.06);
 }
 
 .action:disabled {
@@ -677,27 +713,48 @@ button {
   flex: 1;
 }
 
-.action[aria-pressed="true"] {
-  color: var(--accent);
-}
-
-.action[aria-pressed="true"] svg {
-  fill: currentColor;
-}
-
 .soon {
   font-size: 0.625rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-dim);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--hair);
   border-radius: 999px;
   padding: 2px 6px;
 }
 
+.menu-hint {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.75rem;
+  color: var(--accent);
+  border-top: 1px solid var(--hair);
+}
+
+.menu-hint[hidden] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .menu {
+  .menu,
+  .menu-scrim {
     transition: none;
+  }
+
+  .is-skeleton .feature-title,
+  .is-skeleton .feature-sub,
+  .is-skeleton .stack-title,
+  .is-skeleton .stack-sub,
+  .is-skeleton .tile-title,
+  .is-skeleton .tile-sub,
+  .is-skeleton .rail-title,
+  .is-skeleton .rail-sub,
+  .is-skeleton .wide-title,
+  .is-skeleton .wide-sub,
+  .is-skeleton .row-title,
+  .is-skeleton .row-sub,
+  .is-skeleton .row-tail {
+    animation: none;
   }
 }

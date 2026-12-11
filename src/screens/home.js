@@ -65,10 +65,8 @@ function renderFeatured() {
 function renderContinue() {
   const list = clear($("#continue"));
 
-  CONTINUE.forEach((item, index) => {
+  CONTINUE.forEach((item) => {
     const card = el("li", "stack-card");
-    card.style.setProperty("--step", String(index));
-
     const text = el("div", "stack-text");
     text.append(el("span", "stack-title", item.title), el("span", "stack-sub", item.uploader));
 
@@ -77,25 +75,16 @@ function renderContinue() {
   });
 }
 
-// Mosaik: satu kotak besar 1:1 di kiri, dua kotak kecil bertumpuk di kanan.
+// Grid dua kolom, semua kotak 1:1 dan sama besar.
 function renderRecent() {
   const host = clear($("#recent"));
-  const [first, ...rest] = RECENTLY_PLAYED;
 
-  if (first) {
-    const big = el("li", "mosaic-item mosaic-lead");
-    big.append(thumb(first.tone, "mosaic-thumb"));
-    const cap = el("div", "mosaic-cap");
-    cap.append(el("span", "mosaic-title", first.title), el("span", "mosaic-sub", first.uploader));
-    big.append(cap, menuButton(first.id, first.title));
-    host.appendChild(big);
-  }
+  RECENTLY_PLAYED.forEach((item) => {
+    const cell = el("li", "tile");
+    cell.append(thumb(item.tone, "tile-thumb"));
 
-  rest.forEach((item) => {
-    const cell = el("li", "mosaic-item");
-    cell.append(thumb(item.tone, "mosaic-thumb"));
-    const cap = el("div", "mosaic-cap");
-    cap.append(el("span", "mosaic-title", item.title), el("span", "mosaic-sub", item.uploader));
+    const cap = el("div", "tile-cap");
+    cap.append(el("span", "tile-title", item.title), el("span", "tile-sub", item.uploader));
     cell.append(cap, menuButton(item.id, item.title));
     host.appendChild(cell);
   });
@@ -115,16 +104,16 @@ function renderRail() {
   });
 }
 
-// Dua kartu tidak sama besar: satu lebar mendatar, satu kotak.
+// Kartu lebar bertumpuk, semuanya 16:9.
 function renderAgain() {
   const host = clear($("#again"));
 
-  LISTEN_AGAIN.forEach((item, index) => {
-    const card = el("li", index === 0 ? "split-item split-wide" : "split-item split-square");
-    card.append(thumb(item.tone, "split-thumb"));
+  LISTEN_AGAIN.forEach((item) => {
+    const card = el("li", "wide-card");
+    card.append(thumb(item.tone, "wide-thumb"));
 
-    const cap = el("div", "split-cap");
-    cap.append(el("span", "split-title", item.title), el("span", "split-sub", item.uploader));
+    const cap = el("div", "wide-cap");
+    cap.append(el("span", "wide-title", item.title), el("span", "wide-sub", item.uploader));
     card.append(cap, menuButton(item.id, item.title));
     host.appendChild(card);
   });
@@ -166,16 +155,29 @@ export function renderHome(now = new Date()) {
 const reactions = new Map();
 let activeMenuId = null;
 let activeButton = null;
+let liftedCard = null;
+let hintTimer = null;
 
-function setPressed(action) {
+const CARD_SELECTOR = ".feature-card, .stack-card, .tile, .rail-item, .wide-card, .row";
+
+function setPressed() {
   const liked = reactions.get(activeMenuId) ?? "";
-  document.querySelectorAll("#menu-actions .action").forEach((button) => {
+  document.querySelectorAll(".menu .quick-btn").forEach((button) => {
     const name = button.dataset.action;
     if (name === "like" || name === "dislike") {
       button.setAttribute("aria-pressed", String(liked === name));
     }
   });
-  void action;
+}
+
+function showHint(text) {
+  const hint = $("#menu-hint");
+  hint.textContent = text;
+  hint.hidden = false;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => {
+    hint.hidden = true;
+  }, 1600);
 }
 
 export function openMenu(button) {
@@ -184,7 +186,12 @@ export function openMenu(button) {
 
   activeButton = button;
   activeMenuId = button.dataset.menuId;
-  $("#menu-title").textContent = button.dataset.menuTitle;
+  menu.setAttribute("aria-label", `Options for ${button.dataset.menuTitle}`);
+
+  // Kartu yang titik tiganya ditekan diangkat di atas lapisan blur, jadi dia
+  // tetap tajam sementara isi layar lain diburamkan.
+  liftedCard = button.closest(CARD_SELECTOR);
+  if (liftedCard) liftedCard.classList.add("is-lifted");
 
   // Titik pusat lingkaran: tengah tombol titik tiga.
   const rect = button.getBoundingClientRect();
@@ -193,6 +200,8 @@ export function openMenu(button) {
 
   scrim.hidden = false;
   menu.setAttribute("aria-hidden", "false");
+  // Blur baru dinyalakan di frame berikutnya supaya transisinya terlihat.
+  requestAnimationFrame(() => scrim.classList.add("is-on"));
 
   // Ukur dulu tanpa animasi supaya kartu bisa diletakkan tanpa keluar layar.
   menu.classList.add("is-measuring");
@@ -234,7 +243,7 @@ export function openMenu(button) {
 
   setPressed();
   requestAnimationFrame(() => menu.classList.add("is-open"));
-  $("#menu-actions .action[data-action='like']").focus();
+  menu.focus({ preventScroll: true });
 }
 
 export function closeMenu() {
@@ -243,6 +252,12 @@ export function closeMenu() {
 
   menu.classList.remove("is-open");
   menu.setAttribute("aria-hidden", "true");
+  scrim.classList.remove("is-on");
+
+  if (liftedCard) {
+    liftedCard.classList.remove("is-lifted");
+    liftedCard = null;
+  }
 
   const done = () => {
     scrim.hidden = true;
@@ -252,6 +267,33 @@ export function closeMenu() {
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) done();
   else menu.addEventListener("transitionend", done, { once: true });
+}
+
+// navigator.clipboard sering diblokir di WebView; kalau begitu pakai cara lama.
+async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // lanjut ke cara cadangan
+  }
+
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 export function wireMenu() {
@@ -267,13 +309,22 @@ export function wireMenu() {
       return;
     }
 
-    const action = event.target.closest("#menu-actions .action");
+    const action = event.target.closest(".menu-quick .quick-btn, .menu-list .action");
     if (action && !action.disabled) {
       const name = action.dataset.action;
+
       if (name === "like" || name === "dislike") {
         const current = reactions.get(activeMenuId);
         reactions.set(activeMenuId, current === name ? "" : name);
         setPressed();
+        return;
+      }
+
+      if (name === "share") {
+        const title = activeButton?.dataset.menuTitle ?? "";
+        copyText(title).then((ok) => {
+          showHint(ok ? "Copied to clipboard" : "Sharing arrives with playback");
+        });
       }
     }
   });

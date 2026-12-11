@@ -1,18 +1,8 @@
-node_modules/
-dist/
+# Android / Gradle
+.gradle/
 build/
-.DS_Store
-*.log
-
-# hasil salin untuk Capacitor, dibuat ulang tiap build
-www/
-
-# keluaran Gradle dan Android
-android/build/
-android/app/build/
-android/.gradle/
-android/local.properties
-android/.idea/
+app/build/
+local.properties
 *.apk
 *.aab
 *.keystore

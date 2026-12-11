@@ -2,26 +2,19 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [native]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # Kunci tanda tangan yang sama di setiap build. Tanpa ini setiap runner
-      # membuat kunci debug baru, dan APK baru tidak bisa menimpa yang lama.
       KURETUNE_KEYSTORE: /tmp/kuretune.p12
       KURETUNE_STORE_PASSWORD: ${{ secrets.KURETUNE_STORE_PASSWORD }}
       KURETUNE_KEY_ALIAS: kuretune
       KURETUNE_KEY_PASSWORD: ${{ secrets.KURETUNE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
 
       - uses: actions/setup-java@v4
         with:
@@ -34,17 +27,8 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
-
-      - name: Pasang dependency
-        run: npm ci
-
-      - name: Siapkan berkas web
-        run: node scripts/build-web.mjs
-
-      - name: Sinkronkan Capacitor
-        run: npx cap sync android
 
       - name: Tulis kunci tanda tangan
         run: |
@@ -58,17 +42,14 @@ jobs:
       - name: Hitung versi
         id: versi
         run: |
-          BASE=$(node -p "const v=require('./package.json').version.split('.'); v[0]+'.'+v[1]")
+          BASE=$(cat VERSION | tr -d '[:space:]')
           echo "name=$BASE.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
           echo "versi: $BASE.${{ github.run_number }} build ${{ github.run_number }}"
 
       - name: Izinkan gradlew dijalankan
-        run: chmod +x android/gradlew
+        run: chmod +x gradlew
 
       - name: Bangun APK debug
-        working-directory: android
-        # Maven Central kadang membalas 429; coba ulang, cache membuat percobaan
-        # berikutnya tidak mengunduh dari awal.
         run: |
           for attempt in 1 2 3; do
             echo "percobaan $attempt"
@@ -85,6 +66,6 @@ jobs:
       - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
-          name: kuretune-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: kuretune-native-apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

@@ -12,6 +12,7 @@ export const state = {
   liveResults: [],
   liveStatus: "idle",
   liveQuery: "",
+  detailAlbumId: null,
 };
 
 const listeners = new Set();

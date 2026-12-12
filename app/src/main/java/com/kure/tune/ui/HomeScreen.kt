@@ -1,18 +1,24 @@
 package com.kure.tune.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -22,6 +28,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +41,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kure.tune.data.ContinueListening
@@ -43,59 +54,96 @@ import com.kure.tune.data.RecentlyPlayed
 import com.kure.tune.data.Suggestions
 import com.kure.tune.data.formatDuration
 
+private enum class Tab { Home, Search, Library }
+
 @Composable
 fun KuretuneApp() {
+    var tab by remember { mutableStateOf(Tab.Home) }
+    var optionsFor by remember { mutableStateOf<Item?>(null) }
+
     Box(Modifier.fillMaxSize().background(Palette.Paper)) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = Dimens.gutter,
-                end = Dimens.gutter,
-                top = 20.dp,
-                bottom = 100.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            item { Masthead() }
-            item { Spacer(Modifier.height(16.dp)) }
-            item { TagRow() }
-            item { Spacer(Modifier.height(22.dp)) }
-
-            item { SectionLabel("Made for you") }
-            item { FeatureCarousel() }
-            item { Spacer(Modifier.height(26.dp)) }
-
-            item { SectionLabel("Continue listening") }
-            item { StackRows(ContinueListening) }
-            item { Spacer(Modifier.height(26.dp)) }
-
-            item { SectionLabel("Recently played") }
-            item { TileGrid(RecentlyPlayed) }
-            item { Spacer(Modifier.height(26.dp)) }
-
-            item { SectionLabel("Forgotten playlists") }
-            item { Rail(Forgotten) }
-            item { Spacer(Modifier.height(26.dp)) }
-
-            item { SectionLabel("Listen again") }
-            item { WideRail(ListenAgain) }
-            item { Spacer(Modifier.height(26.dp)) }
-
-            item { SectionLabel("Quick picks") }
-            item { QuickRows(QuickPicks) }
-            item { Spacer(Modifier.height(24.dp)) }
-
-            item {
-                Text(
-                    "Sample data · not connected to YouTube yet",
-                    color = Palette.InkDim,
-                    fontSize = Dimens.micro,
-                    fontFamily = Type.Ui,
+        Box(Modifier.fillMaxSize().statusBarsPadding()) {
+            when (tab) {
+                Tab.Home -> HomeContent(onMore = { optionsFor = it })
+                Tab.Search -> PlaceholderScreen(
+                    title = "Search",
+                    note = "Searching arrives with the data layer. For now everything lives on Home.",
+                )
+                Tab.Library -> PlaceholderScreen(
+                    title = "Your playlists",
+                    note = "Playlists appear here after you sign in with a Google account.",
                 )
             }
         }
 
-        FloatingDock(Modifier.align(Alignment.BottomCenter).padding(bottom = 15.dp))
+        // Dock melayang: jarak 15 dp dari bawah, ditambah ruang tombol sistem.
+        FloatingDock(
+            selected = tab,
+            onSelect = { tab = it },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 15.dp),
+        )
+    }
+
+    optionsFor?.let { item ->
+        OptionsSheet(item = item, onDismiss = { optionsFor = null })
+    }
+}
+
+@Composable
+private fun HomeContent(onMore: (Item) -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 100.dp),
+    ) {
+        item { Masthead() }
+        item { Spacer(Modifier.height(16.dp)) }
+        item { TagRow() }
+        item { Spacer(Modifier.height(22.dp)) }
+
+        item { SectionLabel("Made for you") }
+        item { FeatureCarousel(onMore) }
+        item { Spacer(Modifier.height(26.dp)) }
+
+        item { SectionLabel("Continue listening") }
+        item { StackRows(ContinueListening, onMore) }
+        item { Spacer(Modifier.height(26.dp)) }
+
+        item { SectionLabel("Recently played") }
+        item { TileGrid(RecentlyPlayed, onMore) }
+        item { Spacer(Modifier.height(26.dp)) }
+
+        item { SectionLabel("Forgotten playlists") }
+        item { Rail(Forgotten, onMore) }
+        item { Spacer(Modifier.height(26.dp)) }
+
+        item { SectionLabel("Listen again") }
+        item { WideRail(ListenAgain, onMore) }
+        item { Spacer(Modifier.height(26.dp)) }
+
+        item { SectionLabel("Quick picks") }
+        item { QuickRows(QuickPicks, onMore) }
+        item { Spacer(Modifier.height(24.dp)) }
+
+        item {
+            Text(
+                "Sample data · not connected to YouTube yet",
+                color = Palette.InkDim,
+                fontSize = Dimens.micro,
+                fontFamily = Type.Ui,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(title: String, note: String) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp)) {
+        Text(title, color = Palette.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = Type.Display)
+        Spacer(Modifier.height(8.dp))
+        Text(note, color = Palette.InkDim, fontSize = 14.sp, fontFamily = Type.Ui)
     }
 }
 
@@ -137,7 +185,7 @@ private fun TagRow() {
             Surface(
                 shape = RoundedCornerShape(50),
                 color = Palette.Card,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Palette.Rule),
+                border = BorderStroke(1.dp, Palette.Rule),
             ) {
                 Text(
                     "#$tag",
@@ -172,21 +220,25 @@ private fun Thumb(tone: Int, modifier: Modifier, shape: Int = 10) {
 }
 
 @Composable
-private fun MoreDots() {
-    Column(
-        modifier = Modifier.size(Dimens.touch),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+private fun MoreDots(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(Dimens.touch)
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        repeat(3) {
-            Box(Modifier.size(3.dp).clip(CircleShape).background(Palette.InkDim))
-            if (it < 2) Spacer(Modifier.height(3.dp))
+        Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            repeat(3) { index ->
+                Box(Modifier.size(3.dp).clip(CircleShape).background(Palette.InkDim))
+                if (index < 2) Spacer(Modifier.height(3.dp))
+            }
         }
     }
 }
 
 @Composable
-private fun FeatureCarousel() {
+private fun FeatureCarousel(onMore: (Item) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(Featured) { item ->
             Column(
@@ -197,14 +249,14 @@ private fun FeatureCarousel() {
             ) {
                 Thumb(item.tone, Modifier.fillMaxWidth().aspectRatio(4f / 3f), shape = 0)
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                    Modifier.fillMaxWidth().padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(item.title, color = Palette.Ink, fontSize = Dimens.itemTitle, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(item.uploader, color = Palette.InkDim, fontSize = Dimens.itemSub, fontFamily = Type.Ui, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    MoreDots()
+                    MoreDots { onMore(item) }
                 }
             }
         }
@@ -212,27 +264,27 @@ private fun FeatureCarousel() {
 }
 
 @Composable
-private fun StackRows(items: List<Item>) {
+private fun StackRows(items: List<Item>, onMore: (Item) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { item -> ListRow(item, thumbSize = 48.dp, tail = null) }
+        items.forEach { item -> ListRow(item, 48.dp, null, onMore) }
     }
 }
 
 @Composable
-private fun QuickRows(items: List<Item>) {
+private fun QuickRows(items: List<Item>, onMore: (Item) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { item -> ListRow(item, thumbSize = 44.dp, tail = formatDuration(item.durationSec)) }
+        items.forEach { item -> ListRow(item, 44.dp, formatDuration(item.durationSec), onMore) }
     }
 }
 
 @Composable
-private fun ListRow(item: Item, thumbSize: androidx.compose.ui.unit.Dp, tail: String?) {
+private fun ListRow(item: Item, thumbSize: Dp, tail: String?, onMore: (Item) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radius))
             .background(Palette.Card)
-            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            .padding(start = 12.dp, top = 4.dp, bottom = 4.dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Thumb(item.tone, Modifier.size(thumbSize))
@@ -245,16 +297,16 @@ private fun ListRow(item: Item, thumbSize: androidx.compose.ui.unit.Dp, tail: St
             Text(tail, color = Palette.InkDim, fontSize = Dimens.itemSub, fontFamily = Type.Ui)
             Spacer(Modifier.width(4.dp))
         }
-        MoreDots()
+        MoreDots { onMore(item) }
     }
 }
 
 @Composable
-private fun TileGrid(items: List<Item>) {
+private fun TileGrid(items: List<Item>, onMore: (Item) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEach { item -> PlaylistTile(item, Modifier.weight(1f)) }
+                pair.forEach { item -> PlaylistTile(item, Modifier.weight(1f), onMore) }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -262,7 +314,7 @@ private fun TileGrid(items: List<Item>) {
 }
 
 @Composable
-private fun PlaylistTile(item: Item, modifier: Modifier) {
+private fun PlaylistTile(item: Item, modifier: Modifier, onMore: (Item) -> Unit) {
     Box(
         modifier
             .aspectRatio(4f / 5f)
@@ -272,7 +324,7 @@ private fun PlaylistTile(item: Item, modifier: Modifier) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                 Thumb(item.tone, Modifier.fillMaxSize(), shape = 0)
-                Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots() }
+                Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots { onMore(item) } }
             }
             Column(Modifier.padding(start = 9.dp, end = 9.dp, top = 5.dp)) {
                 Text(item.title, color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -283,7 +335,7 @@ private fun PlaylistTile(item: Item, modifier: Modifier) {
 }
 
 @Composable
-private fun Rail(items: List<Item>) {
+private fun Rail(items: List<Item>, onMore: (Item) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(items) { item ->
             Box(
@@ -296,7 +348,7 @@ private fun Rail(items: List<Item>) {
                 Column {
                     Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                         Thumb(item.tone, Modifier.fillMaxSize(), shape = 0)
-                        Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots() }
+                        Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots { onMore(item) } }
                     }
                     Column(Modifier.padding(start = 9.dp, end = 9.dp, top = 4.dp)) {
                         Text(item.title, color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -309,7 +361,7 @@ private fun Rail(items: List<Item>) {
 }
 
 @Composable
-private fun WideRail(items: List<Item>) {
+private fun WideRail(items: List<Item>, onMore: (Item) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(items) { item ->
             Column(
@@ -319,12 +371,15 @@ private fun WideRail(items: List<Item>) {
                     .background(Palette.Card),
             ) {
                 Thumb(item.tone, Modifier.fillMaxWidth().aspectRatio(16f / 9f), shape = 0)
-                Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f)) {
                         Text(item.title, color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(item.uploader, color = Palette.InkDim, fontSize = 10.sp, fontFamily = Type.Ui, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    MoreDots()
+                    MoreDots { onMore(item) }
                 }
             }
         }
@@ -334,39 +389,50 @@ private fun WideRail(items: List<Item>) {
 /* ---------- Dock ---------- */
 
 @Composable
-private fun FloatingDock(modifier: Modifier = Modifier) {
+private fun FloatingDock(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
         color = Palette.Card,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Palette.Rule),
+        border = BorderStroke(1.dp, Palette.Rule),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            DockIcon(active = true) { HomeGlyph() }
-            SearchButton()
-            DockIcon(active = false) { PlaylistGlyph() }
+            DockButton(selected = selected == Tab.Home, onClick = { onSelect(Tab.Home) }) {
+                HomeGlyph(if (selected == Tab.Home) Palette.Ink else Palette.InkDim)
+            }
+            SearchButton(onClick = { onSelect(Tab.Search) })
+            DockButton(selected = selected == Tab.Library, onClick = { onSelect(Tab.Library) }) {
+                PlaylistGlyph(if (selected == Tab.Library) Palette.Ink else Palette.InkDim)
+            }
         }
     }
 }
 
 @Composable
-private fun DockIcon(active: Boolean, glyph: @Composable () -> Unit) {
-    Box(Modifier.size(width = 52.dp, height = 48.dp), contentAlignment = Alignment.Center) {
+private fun DockButton(selected: Boolean, onClick: () -> Unit, glyph: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .size(width = 52.dp, height = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
         glyph()
     }
 }
 
 @Composable
-private fun SearchButton() {
+private fun SearchButton(onClick: () -> Unit) {
     Box(
         Modifier
             .size(width = 64.dp, height = 56.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(Palette.Accent),
+            .background(Palette.Accent)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         SearchGlyph(Palette.AccentInk)
@@ -374,7 +440,7 @@ private fun SearchButton() {
 }
 
 @Composable
-private fun HomeGlyph(color: Color = Palette.InkDim) {
+private fun HomeGlyph(color: Color) {
     Canvas(Modifier.size(22.dp)) {
         val w = size.width
         val h = size.height
@@ -397,7 +463,7 @@ private fun SearchGlyph(color: Color) {
 }
 
 @Composable
-private fun PlaylistGlyph(color: Color = Palette.InkDim) {
+private fun PlaylistGlyph(color: Color) {
     Canvas(Modifier.size(22.dp)) {
         val stroke = 1.7.dp.toPx()
         listOf(0.2f, 0.5f, 0.8f).forEach { y ->

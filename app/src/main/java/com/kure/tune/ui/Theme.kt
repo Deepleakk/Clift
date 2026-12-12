@@ -10,6 +10,10 @@ import com.kure.tune.R
 // Palet dan ukuran diambil dari docs/UI-SPEC.md, sama dengan versi web.
 object Palette {
     val Paper = Color(0xFF0E1411)
+    // Ujung gradient latar: hijau daun di atas, arang kehijauan di bawah.
+    val Canopy = Color(0xFF2C4A33)
+    val CanopyMid = Color(0xFF1A2B20)
+    val Deep = Color(0xFF0A0F0C)
     val Card = Color(0xFF171E19)
     // Permukaan panel titik tiga, satu tingkat di atas kartu (--card-high di web).
     val CardHigh = Color(0xFF1E2820)
@@ -34,6 +38,7 @@ object Dimens {
     val touch = 44.dp
 
     val greeting = 26.sp
+    val cardTitle = 16.sp
     val sectionLabel = 17.sp
     val itemTitle = 15.sp
     val itemSub = 12.sp

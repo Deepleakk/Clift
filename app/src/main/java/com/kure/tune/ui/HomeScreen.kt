@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -144,7 +145,7 @@ private fun HomeContent(order: List<HomeSection>) {
                 }
                 HomeSection.PlaylistList -> {
                     item { SectionLabel("From the community") }
-                    item { PlaylistCards(Community) }
+                    item { CommunityRow(Community) }
                 }
                 HomeSection.Collage -> {
                     item { SectionLabel("Mixed shelf") }
@@ -254,7 +255,7 @@ private fun Thumb(tone: Int, modifier: Modifier, shape: Int = 10) {
 @Composable
 private fun TrackRow(item: Item, thumb: Dp = 40.dp) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Thumb(item.tone, Modifier.size(thumb), shape = 8)
@@ -291,26 +292,32 @@ private fun HeroCarousel() {
     }
 }
 
-/* ---------- 2. Kartu playlist: sampul kiri, judul + author kanan, lagu di bawah ---------- */
+/* ---------- 2. Kartu playlist: tinggi tetap, geser mendatar, tanpa titik henti ---------- */
 
+private val CommunityCardWidth = 290.dp
+private val CommunityCardHeight = 372.dp
+
+// LazyRow tanpa snapping: jari berhenti di mana saja, bukan lompat ke tengah
+// kartu. Tinggi kartu dipatok supaya semua kartu sejajar walau jumlah lagunya beda.
 @Composable
-private fun PlaylistCards(playlists: List<Playlist>) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        playlists.forEach { playlist -> PlaylistCard(playlist) }
+private fun CommunityRow(playlists: List<Playlist>) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        items(playlists) { playlist ->
+            PlaylistCard(playlist, Modifier.width(CommunityCardWidth).height(CommunityCardHeight))
+        }
     }
 }
 
 @Composable
-private fun PlaylistCard(playlist: Playlist) {
+private fun PlaylistCard(playlist: Playlist, modifier: Modifier = Modifier) {
     Column(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .clip(RoundedCornerShape(Dimens.radius))
-            .background(Palette.Card.copy(alpha = 0.9f))
+            .background(Palette.Card.copy(alpha = 0.92f))
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Thumb(playlist.tone, Modifier.size(64.dp))
+            Thumb(playlist.tone, Modifier.size(60.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(playlist.title, color = Palette.Ink, fontSize = Dimens.cardTitle, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -318,12 +325,15 @@ private fun PlaylistCard(playlist: Playlist) {
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(Palette.Hair))
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
 
-        // Maksimal lima lagu, sisanya dipotong.
-        playlist.tracks.take(5).forEach { track -> TrackRow(track) }
+        // Maksimal lima lagu; ruang sisa diserap di sini supaya tombol tidak
+        // bergeser saat jumlah lagunya lebih sedikit.
+        Column(Modifier.weight(1f)) {
+            playlist.tracks.take(5).forEach { track -> TrackRow(track, thumb = 34.dp) }
+        }
 
         Spacer(Modifier.height(10.dp))
 
@@ -367,31 +377,50 @@ private fun CircleAction(modifier: Modifier, glyph: @Composable () -> Unit) {
 
 /* ---------- 3. Kolase asimetris: 1:1, 4:3, 16:9 dalam satu blok ---------- */
 
+// Tinggi tiap petak dihitung dari lebar layar, bukan dari aspectRatio di dalam
+// baris: dengan cara itu tepi bawah petak yang bersebelahan selalu sejajar dan
+// tidak ada bidang kosong yang menganggur.
 @Composable
 private fun CollageGrid(items: List<Item>) {
-    // Baris pertama: 1:1 besar di kiri, 4:3 kecil bertumpuk di kanan.
-    // Baris kedua: 16:9 penuh. Baris ketiga: 4:3 dan 1:1 bersebelahan.
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CollageCard(items[0], 1f, Modifier.weight(1.15f))
-            Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                CollageCard(items[1], 4f / 3f, Modifier.fillMaxWidth())
-                CollageCard(items[2], 4f / 3f, Modifier.fillMaxWidth())
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 10.dp
+        val full = maxWidth
+
+        // Baris 1: petak 1:1 di kiri, dua petak 4:3 bertumpuk di kanan.
+        val rightW1 = (full - gap * 2) / 2.5f
+        val row1H = rightW1 * 1.5f + gap
+        val cell1H = (row1H - gap) / 2f
+        val leftW1 = full - rightW1 - gap
+
+        // Baris 3: petak 4:3 dan 1:1 dengan tinggi yang sama.
+        val rightW3 = (full - gap) * 3f / 7f
+        val row3H = rightW3
+        val leftW3 = full - rightW3 - gap
+
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                CollageCard(items[0], Modifier.width(leftW1).height(row1H))
+                Column(
+                    Modifier.width(rightW1),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    CollageCard(items[1], Modifier.fillMaxWidth().height(cell1H))
+                    CollageCard(items[2], Modifier.fillMaxWidth().height(cell1H))
+                }
             }
-        }
-        CollageCard(items[3], 16f / 9f, Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CollageCard(items[4], 4f / 3f, Modifier.weight(1f))
-            CollageCard(items[0], 1f, Modifier.weight(1f))
+            CollageCard(items[3], Modifier.fillMaxWidth().height(full * 9f / 16f))
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                CollageCard(items[4], Modifier.width(leftW3).height(row3H))
+                CollageCard(items[0], Modifier.width(rightW3).height(row3H))
+            }
         }
     }
 }
 
 @Composable
-private fun CollageCard(item: Item, ratio: Float, modifier: Modifier) {
+private fun CollageCard(item: Item, modifier: Modifier) {
     Box(
         modifier
-            .aspectRatio(ratio)
             .clip(RoundedCornerShape(Dimens.radius))
             .background(Palette.Card.copy(alpha = 0.9f)),
     ) {

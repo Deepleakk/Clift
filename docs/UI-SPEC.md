@@ -184,3 +184,35 @@ Kalau skala animasi sistem 0 (reduce motion), semua durasi jadi 0 dan panel lang
   (minSdk 26) latar diganti warna `#0E1411` dengan alfa 0.55; panel tetap sama.
 - Menyalin judul: Android 13 ke atas sudah menampilkan konfirmasi sendiri, jadi
   toast hanya dipakai di versi lama.
+
+---
+
+## 8. Tipe kartu beranda
+
+Bagian beranda bukan susunan tetap. Ada tipe bagian, dan urutannya diacak setiap
+aplikasi dibuka kecuali yang pertama dan yang terakhir.
+
+| Posisi | Bagian | Tipe kartu | Bentuk |
+|---|---|---|---|
+| tetap pertama | Made for you | sorotan | 16:9, digeser mendatar |
+| acak | From the community | kartu playlist | tinggi tetap `372dp`, lebar `290dp`, digeser mendatar tanpa titik henti |
+| acak | Mixed shelf | kolase | 1:1, 4:3, dan 16:9 dicampur dalam satu blok |
+| acak | Quick picks | baris lagu | daftar di dalam satu kartu |
+| acak | Forgotten playlists | rel sempit | 4:5 |
+| tetap terakhir | Listen again | rel lebar | 16:9 |
+
+Kartu playlist: sampul `60dp` di kiri, judul dan nama author kecil di kanan, garis
+rambut, maksimal lima lagu, lalu baris tombol Play 70% + download + add playlist.
+Tinggi dipatok supaya kartu tetap sejajar walau jumlah lagunya berbeda.
+
+Aturan ukuran: petak yang bersebelahan dalam satu baris dihitung tingginya dari
+lebar layar (`BoxWithConstraints`), bukan dari `aspectRatio` di dalam baris. Dengan
+begitu tepi bawahnya selalu sejajar dan tidak ada bidang kosong yang menganggur.
+
+Bagian yang memakai rasio campur hanya kolase. Bagian lain satu rasio saja, supaya
+variasi terasa antar bagian, bukan di dalam bagian.
+
+Deretan pil: tanpa tanda `#`, huruf `13sp`, isinya saran acak setiap aplikasi dibuka.
+
+Latar: gradient vertikal, `#2C4A33` di atas, `#1A2B20` pada 35%, `#0E1411` pada 62%,
+`#0A0F0C` di bawah. Bukan hitam pekat.

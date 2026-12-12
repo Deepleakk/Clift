@@ -115,3 +115,72 @@ Arah "Warm Turntable" dan "Daylight Zine" dibatalkan. Yang dipakai sekarang:
 - **Tipografi:** serif untuk judul dan label bagian, sans untuk kicker, tanggal, nama artis,
   dan durasi. Nama aplikasi memakai kicker huruf besar berspasi lebar, satu-satunya tempat
   gaya itu dipakai.
+
+---
+
+## 7. Panel titik tiga (menu kartu melayang)
+
+Panel opsi bukan bottom sheet. Bottom sheet selalu muncul dari bawah dan menutupi
+setengah layar, padahal titik tiga yang ditekan ada di kartu mana saja, sering di
+tengah layar. Panel ini harus terlihat seperti keluar dari tombol yang ditekan.
+
+### 7.1 Lapisan, dari bawah ke atas
+
+1. **Isi halaman** (Beranda, Search, Library) dengan blur `14dp` selama panel terbuka.
+2. **Kartu asal** yang titik tiganya ditekan, digambar tajam di atas lapisan blur.
+3. **Penutup sentuh** (scrim) transparan selebar layar; satu ketukan menutup panel.
+4. **Panel** itu sendiri, `280dp` (atau lebar layar dikurangi `16dp`), bersudut `16dp`,
+   latar `#1E2820` (`CardHigh`), garis 1px `#28332B`.
+
+Lapisan 2 dan 4 sama-sama di atas blur; scrim di antaranya tidak berwarna, hanya
+menangkap sentuhan. Karena itu kartu dan panel tetap tajam sementara sisanya kabur.
+
+### 7.2 Penempatan
+
+- Titik pusat lingkaran: tengah tombol titik tiga, di koordinat layar.
+- Kiri: `clamp(titikX - lebar/2, 8, layar - lebar - 8)`.
+- Buka ke atas kalau titikY di bawah setengah layar: `atas = tombolAtas - tinggi - 8`.
+  Kalau tidak, ke bawah: `atas = tombolBawah + 8`. Hasilnya dijepit ke tepi layar.
+- Tinggi panel baru diketahui setelah diukur, jadi posisinya dihitung setelah satu
+  kali layout; radius reveal mulai dari 0 sehingga tidak ada kilatan salah posisi.
+
+### 7.3 Reveal lingkaran
+
+`clip-path` versi web diganti `Shape` sendiri (`MenuReveal.kt`): irisan antara
+lingkaran berpusat di tombol dan persegi bersudut bulat panel. Radius dianimasikan
+dari `0` ke jarak sudut terjauh, jadi panel tumbuh dari titik yang ditekan dan
+sudutnya tidak pernah terpotong. Menutup memakai animasi yang sama dibalik.
+
+### 7.4 Isi panel
+
+| Bagian | Ukuran | Isi |
+|---|---|---|
+| Baris cepat | tinggi `52dp`, 3 kolom | Like, Dislike, Share; ikon 20dp; aktif = warna aksen dan ikon terisi |
+| Daftar tindakan | baris `46dp`, ikon 18dp | Add to playlist, Download, Info; semuanya nonaktif dengan pil `SOON` |
+| Petunjuk | `10dp 14dp` | Hanya saat gagal menyalin: "Could not copy this time" |
+
+Semua bagian dipisah garis rambut `rgba(241,238,231,0.14)`.
+
+### 7.5 Gerak
+
+| Interaksi | Properti | Durasi | Easing |
+|---|---|---|---|
+| Buka / tutup panel | radius reveal | `340ms` | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| Blur latar | radius blur `0 -> 14dp` | `240ms` | `ease` |
+| Tekan tombol di panel | latar `rgba(241,238,231,0.06)` | `90ms` | `ease-out` |
+
+Kalau skala animasi sistem 0 (reduce motion), semua durasi jadi 0 dan panel langsung tampil.
+
+### 7.6 Interaksi & aksesibilitas
+
+- Tutup saat: ketuk scrim, tombol kembali, geser halaman di belakang (scroll),
+  atau pilih tindakan.
+- Tombol aksi minimal `44dp`; ikon saja wajib punya label aksesibilitas.
+- Fokus pertama masuk ke panel saat dibuka.
+
+### 7.7 Catatan platform
+
+- Blur hanya tersedia di Android 12 ke atas (`Modifier.blur`). Di bawah itu
+  (minSdk 26) latar diganti warna `#0E1411` dengan alfa 0.55; panel tetap sama.
+- Menyalin judul: Android 13 ke atas sudah menampilkan konfirmasi sendiri, jadi
+  toast hanya dipakai di versi lama.

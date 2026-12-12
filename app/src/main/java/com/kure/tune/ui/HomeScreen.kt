@@ -1,5 +1,8 @@
 package com.kure.tune.ui
 
+import android.os.Build
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -30,15 +33,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -59,41 +67,69 @@ private enum class Tab { Home, Search, Library }
 @Composable
 fun KuretuneApp() {
     var tab by remember { mutableStateOf(Tab.Home) }
-    var optionsFor by remember { mutableStateOf<Item?>(null) }
+    var menuTarget by remember { mutableStateOf<MenuTarget?>(null) }
+    var menuVisible by remember { mutableStateOf(false) }
+    val reactions = remember { mutableStateMapOf<String, String>() }
 
-    Box(Modifier.fillMaxSize().background(Palette.Paper)) {
-        Box(Modifier.fillMaxSize().statusBarsPadding()) {
-            when (tab) {
-                Tab.Home -> HomeContent(onMore = { optionsFor = it })
-                Tab.Search -> PlaceholderScreen(
-                    title = "Search",
-                    note = "Searching arrives with the data layer. For now everything lives on Home.",
-                )
-                Tab.Library -> PlaceholderScreen(
-                    title = "Your playlists",
-                    note = "Playlists appear here after you sign in with a Google account.",
-                )
-            }
-        }
+    // Blur latar panel hanya ada di Android 12 ke atas. Di bawah itu panel
+    // memakai lapisan gelap sebagai gantinya (docs/UI-SPEC.md 7.7).
+    val blurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val blurTarget = if (menuVisible && blurSupported) 14.dp else 0.dp
+    val blurRadius by animateDpAsState(blurTarget, tween(durationMillis = 240), label = "menu-blur")
 
-        // Dock melayang: jarak 15 dp dari bawah, ditambah ruang tombol sistem.
-        FloatingDock(
-            selected = tab,
-            onSelect = { tab = it },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 15.dp),
-        )
+    fun openMenu(item: Item, anchor: Rect) {
+        menuTarget = MenuTarget(item, anchor)
+        menuVisible = true
     }
 
-    optionsFor?.let { item ->
-        OptionsSheet(item = item, onDismiss = { optionsFor = null })
+    Box(Modifier.fillMaxSize().background(Palette.Paper)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier),
+        ) {
+            Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                when (tab) {
+                    Tab.Home -> HomeContent(onMore = ::openMenu)
+                    Tab.Search -> PlaceholderScreen(
+                        title = "Search",
+                        note = "Searching arrives with the data layer. For now everything lives on Home.",
+                    )
+                    Tab.Library -> PlaceholderScreen(
+                        title = "Your playlists",
+                        note = "Playlists appear here after you sign in with a Google account.",
+                    )
+                }
+            }
+
+            // Dock melayang: jarak 15 dp dari bawah, ditambah ruang tombol sistem.
+            FloatingDock(
+                selected = tab,
+                onSelect = { tab = it },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 15.dp),
+            )
+        }
+
+        menuTarget?.let { target ->
+            MenuOverlay(
+                target = target,
+                visible = menuVisible,
+                reaction = reactions[target.item.id],
+                onReaction = { value ->
+                    if (value == null) reactions.remove(target.item.id) else reactions[target.item.id] = value
+                },
+                onDismiss = { menuVisible = false },
+                onClosed = { menuTarget = null },
+            )
+        }
     }
 }
 
 @Composable
-private fun HomeContent(onMore: (Item) -> Unit) {
+private fun HomeContent(onMore: (Item, Rect) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 100.dp),
@@ -220,12 +256,17 @@ private fun Thumb(tone: Int, modifier: Modifier, shape: Int = 10) {
 }
 
 @Composable
-private fun MoreDots(onClick: () -> Unit) {
+private fun MoreDots(onClick: (Rect) -> Unit) {
+    // Kotak tombol dipakai panel sebagai titik pusat lingkaran reveal dan
+    // patokan arah buka (atas atau bawah).
+    var bounds by remember { mutableStateOf(Rect.Zero) }
+
     Box(
         modifier = Modifier
             .size(Dimens.touch)
             .clip(CircleShape)
-            .clickable(onClick = onClick),
+            .onGloballyPositioned { bounds = it.boundsInRoot() }
+            .clickable { onClick(bounds) },
         contentAlignment = Alignment.Center,
     ) {
         Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -238,7 +279,7 @@ private fun MoreDots(onClick: () -> Unit) {
 }
 
 @Composable
-private fun FeatureCarousel(onMore: (Item) -> Unit) {
+private fun FeatureCarousel(onMore: (Item, Rect) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(Featured) { item ->
             Column(
@@ -256,7 +297,7 @@ private fun FeatureCarousel(onMore: (Item) -> Unit) {
                         Text(item.title, color = Palette.Ink, fontSize = Dimens.itemTitle, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(item.uploader, color = Palette.InkDim, fontSize = Dimens.itemSub, fontFamily = Type.Ui, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    MoreDots { onMore(item) }
+                    MoreDots { anchor -> onMore(item, anchor) }
                 }
             }
         }
@@ -264,21 +305,21 @@ private fun FeatureCarousel(onMore: (Item) -> Unit) {
 }
 
 @Composable
-private fun StackRows(items: List<Item>, onMore: (Item) -> Unit) {
+private fun StackRows(items: List<Item>, onMore: (Item, Rect) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item -> ListRow(item, 48.dp, null, onMore) }
     }
 }
 
 @Composable
-private fun QuickRows(items: List<Item>, onMore: (Item) -> Unit) {
+private fun QuickRows(items: List<Item>, onMore: (Item, Rect) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item -> ListRow(item, 44.dp, formatDuration(item.durationSec), onMore) }
     }
 }
 
 @Composable
-private fun ListRow(item: Item, thumbSize: Dp, tail: String?, onMore: (Item) -> Unit) {
+private fun ListRow(item: Item, thumbSize: Dp, tail: String?, onMore: (Item, Rect) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -297,12 +338,12 @@ private fun ListRow(item: Item, thumbSize: Dp, tail: String?, onMore: (Item) -> 
             Text(tail, color = Palette.InkDim, fontSize = Dimens.itemSub, fontFamily = Type.Ui)
             Spacer(Modifier.width(4.dp))
         }
-        MoreDots { onMore(item) }
+        MoreDots { anchor -> onMore(item, anchor) }
     }
 }
 
 @Composable
-private fun TileGrid(items: List<Item>, onMore: (Item) -> Unit) {
+private fun TileGrid(items: List<Item>, onMore: (Item, Rect) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -314,7 +355,7 @@ private fun TileGrid(items: List<Item>, onMore: (Item) -> Unit) {
 }
 
 @Composable
-private fun PlaylistTile(item: Item, modifier: Modifier, onMore: (Item) -> Unit) {
+private fun PlaylistTile(item: Item, modifier: Modifier, onMore: (Item, Rect) -> Unit) {
     Box(
         modifier
             .aspectRatio(4f / 5f)
@@ -324,7 +365,7 @@ private fun PlaylistTile(item: Item, modifier: Modifier, onMore: (Item) -> Unit)
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                 Thumb(item.tone, Modifier.fillMaxSize(), shape = 0)
-                Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots { onMore(item) } }
+                Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots { anchor -> onMore(item, anchor) } }
             }
             Column(Modifier.padding(start = 9.dp, end = 9.dp, top = 5.dp)) {
                 Text(item.title, color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -335,7 +376,7 @@ private fun PlaylistTile(item: Item, modifier: Modifier, onMore: (Item) -> Unit)
 }
 
 @Composable
-private fun Rail(items: List<Item>, onMore: (Item) -> Unit) {
+private fun Rail(items: List<Item>, onMore: (Item, Rect) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(items) { item ->
             Box(
@@ -348,7 +389,7 @@ private fun Rail(items: List<Item>, onMore: (Item) -> Unit) {
                 Column {
                     Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                         Thumb(item.tone, Modifier.fillMaxSize(), shape = 0)
-                        Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots { onMore(item) } }
+                        Box(Modifier.align(Alignment.BottomEnd).padding(2.dp)) { MoreDots { anchor -> onMore(item, anchor) } }
                     }
                     Column(Modifier.padding(start = 9.dp, end = 9.dp, top = 4.dp)) {
                         Text(item.title, color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -361,7 +402,7 @@ private fun Rail(items: List<Item>, onMore: (Item) -> Unit) {
 }
 
 @Composable
-private fun WideRail(items: List<Item>, onMore: (Item) -> Unit) {
+private fun WideRail(items: List<Item>, onMore: (Item, Rect) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(items) { item ->
             Column(
@@ -379,7 +420,7 @@ private fun WideRail(items: List<Item>, onMore: (Item) -> Unit) {
                         Text(item.title, color = Palette.Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.Display, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(item.uploader, color = Palette.InkDim, fontSize = 10.sp, fontFamily = Type.Ui, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    MoreDots { onMore(item) }
+                    MoreDots { anchor -> onMore(item, anchor) }
                 }
             }
         }

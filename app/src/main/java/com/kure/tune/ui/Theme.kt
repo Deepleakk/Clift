@@ -11,6 +11,8 @@ import com.kure.tune.R
 object Palette {
     val Paper = Color(0xFF0E1411)
     val Card = Color(0xFF171E19)
+    // Permukaan panel titik tiga, satu tingkat di atas kartu (--card-high di web).
+    val CardHigh = Color(0xFF1E2820)
     val Rule = Color(0xFF28332B)
     val Hair = Color(0x24F1EEE7)
     val Ink = Color(0xFFF1EEE7)
